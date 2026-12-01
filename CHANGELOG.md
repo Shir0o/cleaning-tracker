@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.5](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.4...v1.4.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **ui:** fix History & Privacy contrast, back button, and empty state ([#86](https://github.com/Shir0o/cleaning-tracker/issues/86)) ([4a93514](https://github.com/Shir0o/cleaning-tracker/commit/4a9351437378ef1c72a2413018a4c150a4eaf022))
+
 ## [1.4.4](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.3...v1.4.4) (2026-11-25)
 
 
