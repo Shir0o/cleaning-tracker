@@ -11,6 +11,22 @@ class PrivacyPolicyPage extends StatelessWidget {
     return fontFn();
   }
 
+  /// Accent green that clears WCAG AA (>= 4.5:1) on both the light and dark
+  /// app surfaces.
+  Color _sectionTitleColor(ColorScheme colorScheme) {
+    return colorScheme.brightness == Brightness.dark
+        ? const Color(0xFF7FD3A4)
+        : const Color(0xFF2E6B4E);
+  }
+
+  /// Muted text that still clears WCAG AA (>= 4.5:1) on both the surface and
+  /// card backgrounds used by the app.
+  Color _mutedTextColor(ColorScheme colorScheme) {
+    return colorScheme.brightness == Brightness.dark
+        ? const Color(0xFF9AA48F)
+        : const Color(0xFF5E6857);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -23,28 +39,7 @@ class PrivacyPolicyPage extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leadingWidth: 72,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.onSurface, width: 2),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: Tooltip(
-                message: 'Back',
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: colorScheme.onSurface,
-                    size: 24,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+        leading: _buildBackButton(context, colorScheme),
         shape: Border(
           bottom: BorderSide(color: colorScheme.onSurface, width: 2),
         ),
@@ -59,6 +54,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             ),
           ),
         ),
+        centerTitle: false,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -96,13 +92,46 @@ class PrivacyPolicyPage extends StatelessWidget {
                   () => GoogleFonts.chivoMono(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: _mutedTextColor(colorScheme),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 24),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBackButton(BuildContext context, ColorScheme colorScheme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Center(
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Material(
+            color: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: colorScheme.onSurface, width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Tooltip(
+              message: 'Back',
+              child: InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                child: Center(
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onSurface,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -118,7 +147,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             fontWeight: FontWeight.bold,
             fontSize: 18,
             letterSpacing: 1.0,
-            color: colorScheme.primary,
+            color: _sectionTitleColor(colorScheme),
           ),
         ),
       ),
