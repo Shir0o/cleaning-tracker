@@ -24,6 +24,14 @@ class _LogHistoryPageState extends State<LogHistoryPage> {
     return fontFn();
   }
 
+  /// Muted text that still clears WCAG AA (>= 4.5:1) on both the surface and
+  /// card backgrounds used by the app.
+  Color _mutedTextColor(ColorScheme colorScheme) {
+    return colorScheme.brightness == Brightness.dark
+        ? const Color(0xFF9AA48F)
+        : const Color(0xFF5E6857);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -66,30 +74,7 @@ class _LogHistoryPageState extends State<LogHistoryPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leadingWidth: 72,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.onSurface, width: 2),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: Tooltip(
-                message: 'Back',
-                child: InkWell(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: colorScheme.onSurface,
-                    size: 24,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+        leading: _buildBackButton(context, colorScheme),
         shape: Border(
           bottom: BorderSide(color: colorScheme.onSurface, width: 2),
         ),
@@ -112,19 +97,7 @@ class _LogHistoryPageState extends State<LogHistoryPage> {
               itemBuilder: (context, index) => const ShimmerLogRecord(),
             )
           : _completions.isEmpty
-          ? Center(
-              child: Text(
-                'NO HISTORY AVAILABLE',
-                style: _safeGoogleFont(
-                  () => GoogleFonts.spaceGrotesk(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    letterSpacing: -0.5,
-                    color: const Color(0xFF8A8A8A),
-                  ),
-                ),
-              ),
-            )
+          ? _buildEmptyState(colorScheme)
           : ListView.builder(
               itemCount: _completions.length,
               itemBuilder: (context, index) {
@@ -146,6 +119,81 @@ class _LogHistoryPageState extends State<LogHistoryPage> {
                 );
               },
             ),
+    );
+  }
+
+  Widget _buildBackButton(BuildContext context, ColorScheme colorScheme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Center(
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Material(
+            color: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: colorScheme.onSurface, width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Tooltip(
+              message: 'Back',
+              child: InkWell(
+                onTap: () {
+                  Navigator.of(context).pop();
+                },
+                child: Center(
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: colorScheme.onSurface,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(ColorScheme colorScheme) {
+    final mutedColor = _mutedTextColor(colorScheme);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.history, size: 48, color: mutedColor),
+            const SizedBox(height: 16),
+            Text(
+              'NO HISTORY AVAILABLE',
+              textAlign: TextAlign.center,
+              style: _safeGoogleFont(
+                () => GoogleFonts.spaceGrotesk(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  letterSpacing: -0.5,
+                  color: mutedColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Completed cleanings will appear here once you check them off.',
+              textAlign: TextAlign.center,
+              style: _safeGoogleFont(
+                () => GoogleFonts.inter(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: mutedColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -226,7 +274,7 @@ class _LogHistoryPageState extends State<LogHistoryPage> {
             style: _safeGoogleFont(
               () => GoogleFonts.chivoMono(
                 fontSize: 14,
-                color: const Color(0xFF8A8A8A),
+                color: _mutedTextColor(colorScheme),
               ),
             ),
           ),

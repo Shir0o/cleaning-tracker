@@ -229,6 +229,159 @@ void main() {
     });
   });
 
+  /// Scrolls the settings tab to [label] and opens that About row.
+  Future<void> openAboutRow(WidgetTester tester, String label) async {
+    final settingsScrollable = find.descendant(
+      of: find.byType(SettingsTab),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text(label),
+      300,
+      scrollable: settingsScrollable,
+    );
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  /// The back button must be a 48x48dp tap target that does not press flush
+  /// against the AppBar's top edge or bottom divider.
+  void expectBackButtonBreathingRoom(WidgetTester tester) {
+    final backFinder = find.byTooltip('Back');
+    expect(backFinder, findsOneWidget);
+
+    final backRect = tester.getRect(backFinder);
+    final appBarRect = tester.getRect(find.byType(AppBar));
+
+    expect(backRect.width, closeTo(48.0, 0.01));
+    expect(backRect.height, closeTo(48.0, 0.01));
+    expect(
+      backRect.top - appBarRect.top,
+      greaterThanOrEqualTo(4.0),
+      reason: 'Back button should have breathing room below the AppBar top.',
+    );
+    expect(
+      appBarRect.bottom - backRect.bottom,
+      greaterThanOrEqualTo(4.0),
+      reason:
+          'Back button should have breathing room above the AppBar divider.',
+    );
+  }
+
+  /// Opens the two About screens in [themeMode] and runs the accessibility
+  /// guidelines against their real (non-testing) text styles.
+  Future<void> auditHistoryAndPrivacy(
+    WidgetTester tester, {
+    required String variant,
+    required ThemeMode themeMode,
+  }) async {
+    configureView(tester, size: const Size(390, 844), textScale: 1.0);
+    themeNotifier.value = themeMode;
+
+    // Keep the production text styles so contrast checks exercise the actual
+    // theme-aware colors instead of the testing-mode fallback.
+    LogHistoryPage.testingMode = false;
+    PrivacyPolicyPage.testingMode = false;
+    addTearDown(() {
+      LogHistoryPage.testingMode = true;
+      PrivacyPolicyPage.testingMode = true;
+    });
+
+    final now = DateTime.now();
+    DatabaseService.mockTasks = [
+      Task(
+        id: 1,
+        title: 'WASH DISHES',
+        interval: 'DAILY',
+        lastCompleted: now,
+        category: 'KITCHEN',
+        completions: [now.subtract(const Duration(days: 1)), now],
+      ),
+    ];
+
+    await tester.pumpWidget(const CleaningTrackerApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    await openAboutRow(tester, 'Cleaning history');
+    await captureAndAudit(tester, name: '${variant}_log_history');
+    expect(find.text('RESET'), findsWidgets);
+    expectBackButtonBreathingRoom(tester);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    await openAboutRow(tester, 'Privacy policy');
+    await captureAndAudit(tester, name: '${variant}_privacy_policy');
+    expectBackButtonBreathingRoom(tester);
+  }
+
+  testWidgets('log history + privacy policy light-mode WCAG audit', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      await auditHistoryAndPrivacy(
+        tester,
+        variant: 'a11y_light',
+        themeMode: ThemeMode.light,
+      );
+    });
+  });
+
+  testWidgets('log history + privacy policy dark-mode WCAG audit', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      await auditHistoryAndPrivacy(
+        tester,
+        variant: 'a11y_dark',
+        themeMode: ThemeMode.dark,
+      );
+    });
+  });
+
+  testWidgets('log history empty state shows icon and subtitle (dark)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(390, 844), textScale: 1.0);
+      themeNotifier.value = ThemeMode.dark;
+      LogHistoryPage.testingMode = false;
+      addTearDown(() {
+        LogHistoryPage.testingMode = true;
+        DatabaseService.mockTasks = null;
+      });
+
+      DatabaseService.mockTasks = [];
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      await openAboutRow(tester, 'Cleaning history');
+
+      await captureAndAudit(tester, name: 'a11y_dark_log_history_empty');
+
+      expect(find.text('NO HISTORY AVAILABLE'), findsOneWidget);
+      expect(find.byIcon(Icons.history), findsOneWidget);
+
+      final headingRect = tester.getRect(find.text('NO HISTORY AVAILABLE'));
+      final subtitleRect = tester.getRect(
+        find.text(
+          'Completed cleanings will appear here once you check them off.',
+        ),
+      );
+      expect(
+        subtitleRect.top,
+        greaterThan(headingRect.bottom),
+        reason: 'The empty-state subtitle should sit below the heading.',
+      );
+      expectBackButtonBreathingRoom(tester);
+    });
+  });
+
   testWidgets('interactive click-through E2E (390x844 @ 1.0x light)', (
     WidgetTester tester,
   ) async {
