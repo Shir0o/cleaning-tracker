@@ -22,7 +22,7 @@ dependencies:
   shimmer: ^4.0.0
   googleapis_auth: ^2.3.7
   intl: ^0.20.3
-  flutter_local_notifications: ^23.0.2
+  flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
   sqflite: ^2.4.6
