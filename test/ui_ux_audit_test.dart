@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,6 +110,87 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
+
+  /// WCAG 2.2 relative luminance of an sRGB [color].
+  double relativeLuminance(Color color) {
+    double linearize(double channel) => channel <= 0.03928
+        ? channel / 12.92
+        : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+    return 0.2126 * linearize(color.r) +
+        0.7152 * linearize(color.g) +
+        0.0722 * linearize(color.b);
+  }
+
+  /// WCAG 2.2 contrast ratio between two opaque sRGB colors.
+  double contrastRatio(Color a, Color b) {
+    final lighter = math.max(relativeLuminance(a), relativeLuminance(b));
+    final darker = math.min(relativeLuminance(a), relativeLuminance(b));
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  /// Asserts every visible [ChoiceChip] uses a white checkmark and that each
+  /// selected chip's checkmark reaches >= 4.5:1 contrast against its selected
+  /// fill, so the checkmark stays legible next to the white selected label in
+  /// both light and dark themes.
+  void expectChoiceChipCheckmarkContrast(
+    WidgetTester tester, {
+    required String screen,
+    int minSelectedChips = 1,
+  }) {
+    final viewRect =
+        Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+    var visibleChips = 0;
+    var selectedChips = 0;
+
+    for (final element in find.byType(ChoiceChip).evaluate()) {
+      final chip = element.widget as ChoiceChip;
+      final renderBox = element.renderObject! as RenderBox;
+      final chipRect = renderBox.localToGlobal(Offset.zero) & renderBox.size;
+      if (!chipRect.overlaps(viewRect)) continue;
+
+      visibleChips++;
+      final label = chip.label is Text ? (chip.label as Text).data : null;
+      final description = '$screen ChoiceChip "${label ?? '<custom label>'}"';
+
+      expect(
+        chip.checkmarkColor,
+        Colors.white,
+        reason:
+            '$description must use a white checkmark to match its white '
+            'selected label.',
+      );
+
+      if (!chip.selected) continue;
+      selectedChips++;
+
+      final selectedColor = chip.selectedColor;
+      expect(
+        selectedColor,
+        isNotNull,
+        reason: '$description must set a selectedColor.',
+      );
+      expect(
+        contrastRatio(Colors.white, selectedColor!),
+        greaterThanOrEqualTo(4.5),
+        reason:
+            '$description white checkmark contrast against $selectedColor '
+            'must be >= 4.5:1 (WCAG 2.2 AA).',
+      );
+    }
+
+    expect(
+      visibleChips,
+      greaterThan(0),
+      reason: '$screen should render visible ChoiceChips.',
+    );
+    expect(
+      selectedChips,
+      greaterThanOrEqualTo(minSelectedChips),
+      reason:
+          '$screen should show at least $minSelectedChips selected '
+          'ChoiceChip(s) so the checkmark is actually exercised.',
+    );
   }
 
   /// Asserts that the ring gauge's inner labels stay inside the painted ring
@@ -379,6 +462,75 @@ void main() {
         reason: 'The empty-state subtitle should sit below the heading.',
       );
       expectBackButtonBreathingRoom(tester);
+    });
+  });
+
+  /// Opens the add-task sheet and the custom-task form in [themeMode] and
+  /// audits the checkmark contrast of every visible ChoiceChip group.
+  Future<void> auditChoiceChipCheckmarks(
+    WidgetTester tester, {
+    required String variant,
+    required ThemeMode themeMode,
+  }) async {
+    configureView(tester, size: const Size(390, 844), textScale: 1.0);
+    themeNotifier.value = themeMode;
+
+    await tester.pumpWidget(const CleaningTrackerApp());
+    await tester.pumpAndSettle();
+
+    // Add-task sheet category chips.
+    await tester.tap(find.byIcon(Icons.add));
+    await captureAndAudit(tester, name: '${variant}_add_task_sheet');
+    expectChoiceChipCheckmarkContrast(tester, screen: 'add-task sheet');
+
+    final addSheetScrollable = find
+        .descendant(
+          of: find.byType(Positioned),
+          matching: find.byType(Scrollable),
+        )
+        .last;
+    await tester.scrollUntilVisible(
+      find.text('Create Custom Task'),
+      400,
+      scrollable: addSheetScrollable,
+    );
+    await tester.tap(find.text('Create Custom Task'));
+    await captureAndAudit(tester, name: '${variant}_custom_task_form');
+
+    // The form scrolls, so bring each chip group into view before auditing.
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Kitchen'));
+    await tester.pumpAndSettle();
+    expectChoiceChipCheckmarkContrast(tester, screen: 'custom-task room chips');
+
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'WEEKLY'));
+    await tester.pumpAndSettle();
+    expectChoiceChipCheckmarkContrast(
+      tester,
+      screen: 'custom-task frequency chips',
+    );
+  }
+
+  testWidgets('add task + custom task chip checkmarks (light)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      await auditChoiceChipCheckmarks(
+        tester,
+        variant: 'chip_checkmark_light',
+        themeMode: ThemeMode.light,
+      );
+    });
+  });
+
+  testWidgets('add task + custom task chip checkmarks (dark)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      await auditChoiceChipCheckmarks(
+        tester,
+        variant: 'chip_checkmark_dark',
+        themeMode: ThemeMode.dark,
+      );
     });
   });
 

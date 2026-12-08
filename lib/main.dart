@@ -1880,6 +1880,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           selectedColor: isDark
                               ? const Color(0xFF3A7D5C)
                               : const Color(0xFF26301F),
+                          checkmarkColor: Colors.white,
                           labelStyle: GoogleFonts.nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : mutedText,
@@ -2140,6 +2141,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           label: Text(r),
                           selected: active,
                           selectedColor: const Color(0xFF3A7D5C),
+                          checkmarkColor: Colors.white,
                           labelStyle: GoogleFonts.nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : textColor,
@@ -2169,6 +2171,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           label: Text(iv),
                           selected: active,
                           selectedColor: const Color(0xFF3A7D5C),
+                          checkmarkColor: Colors.white,
                           labelStyle: GoogleFonts.nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : textColor,
