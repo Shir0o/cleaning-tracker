@@ -292,7 +292,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     final palette = _Palette(isDark);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
       children: [
         _section(palette, 'Reminders', [
           _row(
@@ -441,9 +441,12 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                           ),
                         ),
                         onPressed: _handleRestore,
-                        child: const Text(
-                          'Restore…',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Restore…',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
                       ),
                     ),
@@ -571,24 +574,25 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                       if (value == null)
                         Text(title, style: palette.title)
                       else
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: Text(title, style: palette.title)),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 2,
+                            children: [
+                              Text(title, style: palette.title),
+                              Text(
                                 value,
-                                textAlign: TextAlign.end,
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: palette.accentText,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       if (subtitle != null)
                         Text(subtitle, style: palette.subtitle),
@@ -596,8 +600,8 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                   ),
                 ),
                 ?trailing,
-                if (onTap != null) ...[
-                  if (value != null) const SizedBox(width: 8),
+                if (onTap != null && enabled) ...[
+                  const SizedBox(width: 8),
                   Icon(Icons.chevron_right, color: palette.muted, size: 20),
                 ],
               ],
@@ -623,24 +627,30 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
         onTap: onTap,
         child: SizedBox(
           height: 48,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? palette.accentText : palette.text,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: selected ? palette.accentText : palette.text,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: selected ? palette.accentText : palette.text,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? palette.accentText : palette.text,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -655,7 +665,10 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       onPressed: onPressed,
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
     );
   }
 }

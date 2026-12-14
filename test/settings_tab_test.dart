@@ -69,6 +69,44 @@ void main() {
     expect(subtitleWidth, greaterThan(140));
   });
 
+  testWidgets(
+    'Appearance and Backup render without overflow at 320x568 @ 1.6x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final settingsScrollable = find.descendant(
+        of: find.byType(SettingsTab),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Dark'),
+        300,
+        scrollable: settingsScrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.scrollUntilVisible(
+        find.text('Sign in to back up'),
+        300,
+        scrollable: settingsScrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('dashboard Settings tab shows SettingsTab', (tester) async {
     await tester.pumpWidget(const CleaningTrackerApp());
     await tester.pumpAndSettle();
