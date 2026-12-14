@@ -298,6 +298,31 @@ void main() {
     });
   });
 
+  testWidgets('settings_small_large_font (320x568 @ 1.6x)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(320, 568), textScale: 1.6);
+      themeNotifier.value = ThemeMode.light;
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+
+      final settingsScrollable = find.descendant(
+        of: find.byType(SettingsTab),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Dark'),
+        300,
+        scrollable: settingsScrollable,
+      );
+      await captureAndAudit(tester, name: 'settings_small_large_font');
+    });
+  });
+
   testWidgets('stats_small_large_font (320x568 @ 1.6x)', (
     WidgetTester tester,
   ) async {
