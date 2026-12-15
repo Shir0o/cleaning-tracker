@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'drive_service.dart';
 import 'log_history_page.dart';
 import 'main.dart' show themeNotifier, roomThemes, DashboardScreen;
@@ -219,10 +221,8 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
   Future<void> _handleSignIn() async {
     try {
       await DriveService().setSyncEnabled(true);
-    } catch (error) {
-      debugPrint(
-        'Sign in error: ${DriveService.sanitizeLogMessage(error.toString())}',
-      );
+    } catch (_) {
+      if (kDebugMode) debugPrint('Sign in error');
       if (mounted) {
         _showSnack('Sign in failed. Please check your configuration.');
       }
@@ -233,8 +233,8 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     try {
       await DriveService().syncFiles();
       if (mounted) _showSnack('Backup successful!');
-    } catch (error) {
-      if (mounted) _showSnack('Backup failed: $error');
+    } catch (_) {
+      if (mounted) _showSnack('Backup failed. Please try again.');
     }
   }
 
@@ -279,10 +279,10 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
       _showSnack('Restore successful!');
       _loadSettings();
       await NotificationService().rescheduleAll();
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       Navigator.pop(context); // Pop loading
-      _showSnack('Restore failed: $error');
+      _showSnack('Restore failed. Please try again.');
     }
   }
 

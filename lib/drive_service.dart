@@ -3,8 +3,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
 import 'dart:async';
 import 'dart:convert';
+
 import 'database_service.dart';
 import 'models.dart';
 
@@ -127,6 +129,10 @@ class DriveService extends ChangeNotifier {
   }
 
   Future<void> signInSilently() async {
+    if (!_isDriveSyncEnabled) {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_syncEnabledKey) != true) return;
+    }
     try {
       final account = await _googleSignIn.attemptLightweightAuthentication();
       if (account != null) {

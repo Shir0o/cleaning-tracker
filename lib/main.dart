@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -26,40 +28,66 @@ String get googleServerClientId {
   return 'dummy_client_id';
 }
 
+TextStyle _nunito({
+  Color? color,
+  double? fontSize,
+  FontWeight? fontWeight,
+  double? letterSpacing,
+  double? height,
+}) {
+  if (DashboardScreen.testingMode) {
+    return TextStyle(
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+  return GoogleFonts.nunito(
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    letterSpacing: letterSpacing,
+    height: height,
+  );
+}
+
 Future<void> _initBackgroundServices() async {
   if (DashboardScreen.testingMode) return;
   try {
     await GoogleSignIn.instance.initialize(
       serverClientId: googleServerClientId,
     );
-  } catch (e) {
-    debugPrint('GoogleSignIn initialization failed: $e');
+  } catch (_) {
+    if (kDebugMode) debugPrint('GoogleSignIn initialization failed');
   }
   try {
     await DriveService().init();
-  } catch (e) {
-    debugPrint('DriveService initialization failed: $e');
+  } catch (_) {
+    if (kDebugMode) debugPrint('DriveService initialization failed');
   }
   try {
     await DatabaseService().migrateFromSharedPreferences();
-  } catch (e) {
-    debugPrint('DatabaseService migration failed: $e');
+  } catch (_) {
+    if (kDebugMode) debugPrint('DatabaseService migration failed');
   }
   try {
     await NotificationService().init();
-  } catch (e) {
-    debugPrint('NotificationService initialization failed: $e');
+  } catch (_) {
+    if (kDebugMode) debugPrint('NotificationService initialization failed');
   }
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   if (!DashboardScreen.testingMode) {
     try {
       await dotenv.load(fileName: '.env', isOptional: true);
-    } catch (e) {
-      debugPrint('dotenv initialization failed: $e');
+    } catch (_) {
+      if (kDebugMode) debugPrint('dotenv initialization failed');
     }
   }
 
@@ -103,8 +131,8 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      DriveService().syncFiles().catchError((e) {
-        debugPrint('Background sync failed: $e');
+      DriveService().syncFiles().catchError((_) {
+        if (kDebugMode) debugPrint('Background sync failed');
       });
     }
   }
@@ -128,7 +156,7 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
               error: Color(0xFFC2583F),
               onError: Colors.white,
             ),
-            fontFamily: GoogleFonts.nunito().fontFamily,
+            fontFamily: _nunito().fontFamily,
             useMaterial3: true,
           ),
           darkTheme: ThemeData(
@@ -142,7 +170,7 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
               error: Color(0xFFC2583F),
               onError: Colors.white,
             ),
-            fontFamily: GoogleFonts.nunito().fontFamily,
+            fontFamily: _nunito().fontFamily,
             useMaterial3: true,
           ),
           home: const DashboardScreen(),
@@ -767,7 +795,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.nunito(
+          style: _nunito(
             fontWeight: FontWeight.bold,
             color: const Color(0xFFEEF5EF),
           ),
@@ -877,7 +905,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _safeGoogleFont(
-                    () => GoogleFonts.nunito(
+                    () => _nunito(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.2,
@@ -893,7 +921,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _safeGoogleFont(
-                    () => GoogleFonts.nunito(
+                    () => _nunito(
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
                       color: textColor,
@@ -965,7 +993,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Text(
           headline,
           style: _safeGoogleFont(
-            () => GoogleFonts.nunito(
+            () => _nunito(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: mutedText,
@@ -1033,7 +1061,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     'No tasks created yet',
                     style: _safeGoogleFont(
-                      () => GoogleFonts.nunito(
+                      () => _nunito(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: textColor,
@@ -1044,7 +1072,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     'Tap + to add your first cleaning task',
                     style: _safeGoogleFont(
-                      () => GoogleFonts.nunito(fontSize: 14, color: mutedText),
+                      () => _nunito(fontSize: 14, color: mutedText),
                     ),
                   ),
                 ],
@@ -1077,7 +1105,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 6),
               Text(
                 '$title ($count)',
-                style: GoogleFonts.nunito(
+                style: _nunito(
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                   color: color,
@@ -1169,7 +1197,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         task.title,
                         style: _safeGoogleFont(
-                          () => GoogleFonts.nunito(
+                          () => _nunito(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: textColor,
@@ -1186,7 +1214,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               roomTheme.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.nunito(
+                              style: _nunito(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark
@@ -1206,7 +1234,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               statusLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.nunito(
+                              style: _nunito(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: statusColor,
@@ -1297,7 +1325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(width: 10),
                       Text(
                         rt.name,
-                        style: GoogleFonts.nunito(
+                        style: _nunito(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                           color: rt.accent(isDark),
@@ -1315,7 +1343,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         child: Text(
                           '${roomTasks.length} task${roomTasks.length == 1 ? '' : 's'}',
-                          style: GoogleFonts.nunito(
+                          style: _nunito(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             color: rt.accent(isDark),
@@ -1347,7 +1375,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         title: Text(
                           task.title,
-                          style: GoogleFonts.nunito(
+                          style: _nunito(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: textColor,
@@ -1359,7 +1387,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               : d == 0
                               ? 'Due today'
                               : 'Due in ${d}d',
-                          style: GoogleFonts.nunito(
+                          style: _nunito(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: d < 0
@@ -1470,7 +1498,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             Text(
                               '$healthPct%',
-                              style: GoogleFonts.nunito(
+                              style: _nunito(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
                                 height: 1.05,
@@ -1479,7 +1507,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             Text(
                               'Cleanliness',
-                              style: GoogleFonts.nunito(
+                              style: _nunito(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: mutedText,
@@ -1496,7 +1524,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 note,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.nunito(
+                style: _nunito(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: mutedText,
@@ -1524,7 +1552,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       '$doneThisWeek',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: const Color(0xFF3A7D5C),
@@ -1533,7 +1561,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Done this week',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: mutedText,
@@ -1560,7 +1588,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       '${_tasks.length}',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: textColor,
@@ -1569,7 +1597,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Active tasks',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: mutedText,
@@ -1584,7 +1612,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 20),
         Text(
           'ROOM BREAKDOWN',
-          style: GoogleFonts.nunito(
+          style: _nunito(
             fontSize: 12,
             fontWeight: FontWeight.w900,
             letterSpacing: 1.0,
@@ -1625,7 +1653,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         rt.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.nunito(
+                        style: _nunito(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: textColor,
@@ -1635,7 +1663,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(width: 8),
                     Text(
                       '$ok/${roomTasks.length} on track ($pct%)',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: rt.accent(isDark),
@@ -1791,7 +1819,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.nunito(
+                style: _nunito(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   color: active ? activeColor : inactiveColor,
@@ -1844,7 +1872,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Add a task',
-                    style: GoogleFonts.nunito(
+                    style: _nunito(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
                       color: textColor,
@@ -1881,7 +1909,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ? const Color(0xFF3A7D5C)
                               : const Color(0xFF26301F),
                           checkmarkColor: Colors.white,
-                          labelStyle: GoogleFonts.nunito(
+                          labelStyle: _nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : mutedText,
                           ),
@@ -1915,7 +1943,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         icon: const Icon(Icons.edit_note, size: 22),
                         label: Text(
                           'Create Custom Task',
-                          style: GoogleFonts.nunito(
+                          style: _nunito(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
@@ -1978,7 +2006,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   children: [
                                     Text(
                                       preset['title']!,
-                                      style: GoogleFonts.nunito(
+                                      style: _nunito(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w800,
                                         color: isAdded ? mutedText : textColor,
@@ -1986,7 +2014,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     ),
                                     Text(
                                       '${roomTheme.name} • ${preset['interval']}',
-                                      style: GoogleFonts.nunito(
+                                      style: _nunito(
                                         fontSize: 12,
                                         color: mutedText,
                                       ),
@@ -2082,7 +2110,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 8),
                 Text(
                   'Custom task',
-                  style: GoogleFonts.nunito(
+                  style: _nunito(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: textColor,
@@ -2098,7 +2126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       'Task name',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: textColor,
@@ -2107,7 +2135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _customNameController,
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: textColor,
@@ -2125,7 +2153,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 20),
                     Text(
                       'Room',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: textColor,
@@ -2142,7 +2170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           selected: active,
                           selectedColor: const Color(0xFF3A7D5C),
                           checkmarkColor: Colors.white,
-                          labelStyle: GoogleFonts.nunito(
+                          labelStyle: _nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : textColor,
                           ),
@@ -2155,7 +2183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 20),
                     Text(
                       'Frequency',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: textColor,
@@ -2172,7 +2200,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           selected: active,
                           selectedColor: const Color(0xFF3A7D5C),
                           checkmarkColor: Colors.white,
-                          labelStyle: GoogleFonts.nunito(
+                          labelStyle: _nunito(
                             fontWeight: FontWeight.w800,
                             color: active ? Colors.white : textColor,
                           ),
@@ -2201,10 +2229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onPressed: _saveCustomTask,
                 child: Text(
                   'Save Task',
-                  style: GoogleFonts.nunito(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: _nunito(fontSize: 16, fontWeight: FontWeight.w900),
                 ),
               ),
             ),
@@ -2315,7 +2340,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 16),
                     Text(
                       task.title,
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         color: textColor,
@@ -2325,7 +2350,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       statusTitle,
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                         color: statusColor,
@@ -2334,7 +2359,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${roomTheme.name} • ${task.interval}',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: mutedText,
@@ -2356,7 +2381,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         icon: const Icon(Icons.check_circle_outline, size: 22),
                         label: Text(
                           'MARK AS DONE',
-                          style: GoogleFonts.nunito(
+                          style: _nunito(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
@@ -2367,7 +2392,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'Snooze',
-                      style: GoogleFonts.nunito(
+                      style: _nunito(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: mutedText,
@@ -2388,7 +2413,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'COMPLETION HISTORY',
-                        style: GoogleFonts.nunito(
+                        style: _nunito(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1.0,
@@ -2402,10 +2427,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Text(
                           'No entries logged yet.',
-                          style: GoogleFonts.nunito(
-                            fontSize: 14,
-                            color: mutedText,
-                          ),
+                          style: _nunito(fontSize: 14, color: mutedText),
                         ),
                       )
                     else
@@ -2441,7 +2463,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Expanded(
                                     child: Text(
                                       DateFormat('EEE, MMM d, yyyy').format(c),
-                                      style: GoogleFonts.nunito(
+                                      style: _nunito(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
                                         color: textColor,
@@ -2450,7 +2472,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                   Text(
                                     rel,
-                                    style: GoogleFonts.nunito(
+                                    style: _nunito(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: mutedText,
@@ -2500,7 +2522,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 13),
+        style: _nunito(fontWeight: FontWeight.w800, fontSize: 13),
       ),
     );
   }
@@ -2652,7 +2674,7 @@ class TaskCard extends StatelessWidget {
                       Text(
                         title,
                         style: _safeGoogleFont(
-                          () => GoogleFonts.nunito(
+                          () => _nunito(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                             color: textColor,
@@ -2664,7 +2686,7 @@ class TaskCard extends StatelessWidget {
                       Text(
                         dueDateText,
                         style: _safeGoogleFont(
-                          () => GoogleFonts.nunito(
+                          () => _nunito(
                             fontSize: 13,
                             color: textColor,
                             fontWeight: isOverdue
