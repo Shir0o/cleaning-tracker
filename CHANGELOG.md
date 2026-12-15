@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.8](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.7...v1.4.8) (2026-12-15)
+
+
+### Bug Fixes
+
+* **privacy:** bundle fonts, gate Drive sign-in, redact logs and errors ([#95](https://github.com/Shir0o/cleaning-tracker/issues/95)) ([fc7dfec](https://github.com/Shir0o/cleaning-tracker/commit/fc7dfec719ea83337eea93d701aa7e92f33322dc))
+
 ## [1.4.7](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.6...v1.4.7) (2026-12-14)
 
 
