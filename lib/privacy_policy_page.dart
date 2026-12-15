@@ -63,31 +63,49 @@ class PrivacyPolicyPage extends StatelessWidget {
           children: [
             _buildSectionTitle('01. DATA COLLECTION', colorScheme),
             _buildSectionText(
-              'Cleaning Tracker is designed with a "Local First" philosophy. All your cleaning data, tasks, and history are stored locally on your device. We do not maintain a central server or database of your personal activity.',
+              'Cleaning Tracker is designed with a "Local First" philosophy. All your cleaning data, tasks, completion history, notes, and settings are stored locally on your device in the app\'s private SQLite database and local preferences. We do not maintain a central server or database of your personal activity, and the app contains no analytics, advertising, or tracking SDKs.',
               colorScheme,
             ),
             const SizedBox(height: 32),
-            _buildSectionTitle('02. GOOGLE DRIVE SYNC', colorScheme),
+            _buildSectionTitle('02. LOCAL STORAGE & ENCRYPTION', colorScheme),
             _buildSectionText(
-              'If you choose to enable Google Drive Sync, the app will upload a backup of your local database to your personal Google Drive account. This data is only accessible to you and the Cleaning Tracker app. We do not see or store your Google account credentials or your backup files on our own servers.',
+              'Your local database and local preferences are stored in the app\'s private sandbox and are not encrypted at rest by the app. They are protected by your device\'s operating system and lock-screen security. If you enable Google Drive Sync, the backup file is also uploaded as plaintext JSON and is protected by your Google Account security. We evaluated app-level database encryption (for example SQLCipher) and chose to disclose this plaintext storage scope instead; we will revisit encryption in a future release.',
               colorScheme,
             ),
             const SizedBox(height: 32),
-            _buildSectionTitle('03. THIRD-PARTY SERVICES', colorScheme),
+            _buildSectionTitle('03. GOOGLE DRIVE SYNC', colorScheme),
             _buildSectionText(
-              'The app uses Google Sign-In for the Drive Sync feature. Your use of this feature is subject to Google’s Privacy Policy. We do not share your data with any other third parties.',
+              'Google Drive Sync is optional and opt-in: the app does not connect to Google or upload anything unless you enable sync in Settings. When enabled, Google Sign-In authorizes the app with the drive.file scope, which lets it access only files it creates. The app uploads cleaning_tracker_backup.json, containing your tasks, completion history, and app settings, to your personal Google Drive. We do not see or store your Google account credentials or backup files on our own servers. The backup remains in your Drive until you delete it or disable sync.',
               colorScheme,
             ),
             const SizedBox(height: 32),
-            _buildSectionTitle('04. YOUR RIGHTS', colorScheme),
+            _buildSectionTitle('04. THIRD-PARTY SERVICES', colorScheme),
             _buildSectionText(
-              'Since all data is stored on your device, you have full control over it. You can delete your data at any time by clearing the app storage or deleting the backup file from your Google Drive.',
+              'The app uses Google Sign-In and the Google Drive API only when you enable Drive Sync; your use of those services is subject to Google\u2019s Privacy Policy. We do not share your data with any other third parties. The app\'s typefaces are bundled locally with the app, so the app makes no runtime font requests to third-party servers. Reminders are scheduled locally on your device and are not sent through a push notification server.',
+              colorScheme,
+            ),
+            const SizedBox(height: 32),
+            _buildSectionTitle('05. DATA RETENTION & DELETION', colorScheme),
+            _buildSectionText(
+              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. Any Drive backup remains in your Google Drive until you delete the file or disable sync. We hold no server-side copy of your data.',
+              colorScheme,
+            ),
+            const SizedBox(height: 32),
+            _buildSectionTitle('06. YOUR RIGHTS (CALIFORNIA)', colorScheme),
+            _buildSectionText(
+              'Under the California Online Privacy Protection Act (CalOPPA) and the California Consumer Privacy Act (CCPA), as amended by the CPRA, California residents have the right to Know, Delete, and Correct their personal information, and not to be discriminated against for exercising these rights. We do not sell personal information or share it for cross-context behavioral advertising. You can exercise the rights to know, delete, and correct directly on your device and in your Google Drive; because we do not store your data on our servers, we cannot access it for you.',
+              colorScheme,
+            ),
+            const SizedBox(height: 32),
+            _buildSectionTitle('07. CONTACT', colorScheme),
+            _buildSectionText(
+              'Questions or requests about this policy or your privacy rights can be sent to yilongwang05@gmail.com. We aim to respond within 45 days. For security vulnerabilities, please use GitHub\u2019s private vulnerability reporting as described in SECURITY.md.',
               colorScheme,
             ),
             const SizedBox(height: 48),
             Center(
               child: Text(
-                'VERSION 1.0.0 - MARCH 2026',
+                'VERSION 2.0.0 - DECEMBER 2026',
                 style: _safeGoogleFont(
                   () => GoogleFonts.chivoMono(
                     fontSize: 12,

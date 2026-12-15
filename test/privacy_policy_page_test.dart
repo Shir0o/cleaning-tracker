@@ -17,9 +17,12 @@ void main() {
 
     // Verify Section Headers
     expect(find.text('01. DATA COLLECTION'), findsOneWidget);
-    expect(find.text('02. GOOGLE DRIVE SYNC'), findsOneWidget);
-    expect(find.text('03. THIRD-PARTY SERVICES'), findsOneWidget);
-    expect(find.text('04. YOUR RIGHTS'), findsOneWidget);
+    expect(find.text('02. LOCAL STORAGE & ENCRYPTION'), findsOneWidget);
+    expect(find.text('03. GOOGLE DRIVE SYNC'), findsOneWidget);
+    expect(find.text('04. THIRD-PARTY SERVICES'), findsOneWidget);
+    expect(find.text('05. DATA RETENTION & DELETION'), findsOneWidget);
+    expect(find.text('06. YOUR RIGHTS (CALIFORNIA)'), findsOneWidget);
+    expect(find.text('07. CONTACT'), findsOneWidget);
 
     // Verify presence of some body text
     expect(
@@ -30,7 +33,36 @@ void main() {
     );
 
     // Verify footer
-    expect(find.text('VERSION 1.0.0 - MARCH 2026'), findsOneWidget);
+    expect(find.text('VERSION 2.0.0 - DECEMBER 2026'), findsOneWidget);
+  });
+
+  testWidgets('PrivacyPolicyPage discloses current integrations and rights', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: PrivacyPolicyPage()));
+
+    // At-rest storage scope: local DB and Drive backup are plaintext.
+    expect(find.textContaining('SQLite database'), findsOneWidget);
+    expect(find.textContaining('not encrypted'), findsOneWidget);
+    expect(find.textContaining('cleaning_tracker_backup.json'), findsOneWidget);
+
+    // Drive sync is opt-in and uses the drive.file scope.
+    expect(find.textContaining('opt-in'), findsOneWidget);
+    expect(find.textContaining('drive.file'), findsOneWidget);
+
+    // Fonts are bundled offline; reminders are local.
+    expect(find.textContaining('bundled locally'), findsOneWidget);
+    expect(find.textContaining('no runtime font requests'), findsOneWidget);
+
+    // Retention and Android auto-backup.
+    expect(find.textContaining('allowBackup'), findsNothing);
+    expect(find.textContaining('auto-backup is disabled'), findsOneWidget);
+
+    // California rights and contact channel.
+    expect(find.textContaining('California'), findsOneWidget);
+    expect(find.textContaining('Know, Delete, and Correct'), findsOneWidget);
+    expect(find.textContaining('yilongwang05@gmail.com'), findsOneWidget);
+    expect(find.textContaining('45 days'), findsOneWidget);
   });
 
   testWidgets('PrivacyPolicyPage back button works', (
