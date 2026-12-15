@@ -7,6 +7,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
+
 import 'models.dart';
 import 'database_service.dart';
 import 'main.dart' show getRoomTheme;
@@ -119,7 +120,9 @@ class NotificationService {
             AndroidFlutterLocalNotificationsPlugin
           >();
       final granted = await androidPlugin?.requestNotificationsPermission();
-      debugPrint('Android POST_NOTIFICATIONS request result: $granted');
+      if (kDebugMode) {
+        debugPrint('Android POST_NOTIFICATIONS request result: $granted');
+      }
       return granted ?? false;
     }
     return true;
@@ -223,9 +226,9 @@ class NotificationService {
           iOS: DarwinNotificationDetails(),
         ),
       );
-      debugPrint(
-        'Showed immediate due notification for ${task.title} (ID: $id)',
-      );
+      if (kDebugMode) {
+        debugPrint('Showed immediate due notification (ID: $id)');
+      }
       return;
     }
 
@@ -249,19 +252,18 @@ class NotificationService {
         ),
         androidScheduleMode: scheduleMode,
       );
-      debugPrint(
-        'Scheduled notification for ${task.title} at $scheduledDate '
-        '(ID: $id, mode: $scheduleMode)',
-      );
+      if (kDebugMode) {
+        debugPrint('Scheduled notification (ID: $id, mode: $scheduleMode)');
+      }
     } on PlatformException catch (e) {
       // exact_alarms_not_permitted can occur if the user revokes the
       // SCHEDULE_EXACT_ALARM permission between the capability check and
       // the schedule call. Retry once with an inexact mode.
       if (e.code == 'exact_alarms_not_permitted' &&
           scheduleMode == AndroidScheduleMode.exactAllowWhileIdle) {
-        debugPrint(
-          'Exact alarms not permitted, falling back to inexact for ${task.title}',
-        );
+        if (kDebugMode) {
+          debugPrint('Exact alarms not permitted, falling back to inexact');
+        }
         await _notificationsPlugin.zonedSchedule(
           id: id,
           title: 'CLEANING REQUIRED',
@@ -317,7 +319,9 @@ class NotificationService {
         iOS: DarwinNotificationDetails(),
       ),
     );
-    debugPrint('Showed test notification');
+    if (kDebugMode) {
+      debugPrint('Showed test notification');
+    }
   }
 
   int _notificationIdForTask(Task task) {
@@ -327,7 +331,9 @@ class NotificationService {
   Future<void> cancelTaskNotification(Task task) async {
     final id = _notificationIdForTask(task);
     await _notificationsPlugin.cancel(id: id);
-    debugPrint('Cancelled notification for ${task.title} (ID: $id)');
+    if (kDebugMode) {
+      debugPrint('Cancelled notification (ID: $id)');
+    }
   }
 
   Future<void> rescheduleAll([List<Task>? tasks]) async {
@@ -345,9 +351,11 @@ class NotificationService {
     final settings = await _getSettings();
 
     await _notificationsPlugin.cancelAll();
-    debugPrint(
-      'Cancelled all notifications. Rescheduling ${tasksToSchedule.length} tasks...',
-    );
+    if (kDebugMode) {
+      debugPrint(
+        'Cancelled all notifications. Rescheduling ${tasksToSchedule.length} tasks...',
+      );
+    }
     for (final task in tasksToSchedule) {
       await _scheduleTaskNotification(task, settings);
     }
@@ -356,7 +364,7 @@ class NotificationService {
       final pending = await _notificationsPlugin.pendingNotificationRequests();
       debugPrint('Pending notifications after reschedule: ${pending.length}');
       for (final p in pending) {
-        debugPrint('  id=${p.id} title=${p.title} body=${p.body}');
+        debugPrint('  id=${p.id}');
       }
     }
   }
