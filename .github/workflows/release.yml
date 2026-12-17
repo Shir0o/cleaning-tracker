@@ -76,13 +76,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Seed .env for runtime configuration
+      - name: Seed .env for build-time dart defines
         env:
           ENV_SECRETS: ${{ secrets.ENV_SECRETS }}
         run: |
           echo "$ENV_SECRETS" > .env
           chmod 600 .env
-          echo ".env seeded from secrets."
+          echo ".env seeded for --dart-define-from-file (not bundled)."
 
       - name: Assemble CI keystore and key.properties
         env:
@@ -130,10 +130,10 @@ jobs:
           CI: 'true'
 
       - name: Build signed release AAB
-        run: flutter build appbundle --release --no-tree-shake-icons --build-number=${{ steps.vc.outputs.code }}
+        run: flutter build appbundle --release --no-tree-shake-icons --dart-define-from-file=.env --build-number=${{ steps.vc.outputs.code }}
 
       - name: Build signed release APK
-        run: flutter build apk --release --no-tree-shake-icons --build-number=${{ steps.vc.outputs.code }}
+        run: flutter build apk --release --no-tree-shake-icons --dart-define-from-file=.env --build-number=${{ steps.vc.outputs.code }}
 
       - name: Locate built artifacts
         id: locate
@@ -282,6 +282,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          rm -f .env
           rm -f fastlane/play-supply-credentials.json
           rm -f android/key.properties
           rm -rf "$HOME/.keystores"

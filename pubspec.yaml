@@ -27,7 +27,6 @@ dependencies:
   flutter_timezone: ^5.1.1
   sqflite: ^2.4.7
   path: ^1.9.1
-  flutter_dotenv: ^6.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -44,7 +43,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - .env
     - assets/fonts/
 flutter_launcher_icons:
   android: true

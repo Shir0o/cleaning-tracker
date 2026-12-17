@@ -63,7 +63,7 @@ class PrivacyPolicyPage extends StatelessWidget {
           children: [
             _buildSectionTitle('01. DATA COLLECTION', colorScheme),
             _buildSectionText(
-              'Cleaning Tracker is designed with a "Local First" philosophy. All your cleaning data, tasks, completion history, notes, and settings are stored locally on your device in the app\'s private SQLite database and local preferences. We do not maintain a central server or database of your personal activity, and the app contains no analytics, advertising, or tracking SDKs.',
+              'Cleaning Tracker is designed with a "Local First" philosophy. All your cleaning data, tasks, completion history, notes, and settings are stored locally on your device in the app\'s private SQLite database and local preferences. We do not maintain a central server or database of your personal activity, and the app contains no analytics, advertising, or tracking SDKs. If you enable Google Drive Sync, Google Sign-In provides your Google account email address and Google account identifier so the app can show which account is connected and authorize Drive access; the app displays that email address in Settings and does not send it to or store it on our servers.',
               colorScheme,
             ),
             const SizedBox(height: 32),
@@ -75,7 +75,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSectionTitle('03. GOOGLE DRIVE SYNC', colorScheme),
             _buildSectionText(
-              'Google Drive Sync is optional and opt-in: the app does not connect to Google or upload anything unless you enable sync in Settings. When enabled, Google Sign-In authorizes the app with the drive.file scope, which lets it access only files it creates. The app uploads cleaning_tracker_backup.json, containing your tasks, completion history, and app settings, to your personal Google Drive. We do not see or store your Google account credentials or backup files on our own servers. The backup remains in your Drive until you delete it or disable sync.',
+              'Google Drive Sync is optional and opt-in: the app does not connect to Google or upload anything unless you enable sync in Settings. When enabled, Google Sign-In authorizes the app with the drive.file scope, which lets it access only files it creates. The app uploads cleaning_tracker_backup.json, containing your tasks, completion history, and app settings, to your personal Google Drive. We do not see or store your Google account credentials, email address, backup files, or other personal information on our own servers. The backup remains in your Drive until you delete it or disable sync.',
               colorScheme,
             ),
             const SizedBox(height: 32),
@@ -87,13 +87,13 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSectionTitle('05. DATA RETENTION & DELETION', colorScheme),
             _buildSectionText(
-              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. Any Drive backup remains in your Google Drive until you delete the file or disable sync. We hold no server-side copy of your data.',
+              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. On iOS, local app data is included in iCloud or device backups unless you disable iCloud backup or exclude the app in your device backup settings. Any Drive backup remains in your Google Drive until you delete the file or disable sync. We hold no server-side copy of your data.',
               colorScheme,
             ),
             const SizedBox(height: 32),
             _buildSectionTitle('06. YOUR RIGHTS (CALIFORNIA)', colorScheme),
             _buildSectionText(
-              'Under the California Online Privacy Protection Act (CalOPPA) and the California Consumer Privacy Act (CCPA), as amended by the CPRA, California residents have the right to Know, Delete, and Correct their personal information, and not to be discriminated against for exercising these rights. We do not sell personal information or share it for cross-context behavioral advertising. You can exercise the rights to know, delete, and correct directly on your device and in your Google Drive; because we do not store your data on our servers, we cannot access it for you.',
+              'Under the California Online Privacy Protection Act (CalOPPA) and the California Consumer Privacy Act (CCPA), as amended by the CPRA, California residents have the right to Know, Delete, and Correct their personal information, and not to be discriminated against for exercising these rights. The categories of personal information the app handles are Google account identifiers (email address and account identifier) when you enable Drive sync and the app content you create (tasks, completion history, notes, and settings); we use them only for the purposes of providing local tracking, optional Drive backup, and account display. We do not sell personal information or share it for cross-context behavioral advertising, and we do not collect sensitive personal information. You can exercise the rights to know, delete, and correct directly on your device and in your Google Drive; because we do not store your data on our servers, we cannot access it for you. For policy changes, we will post the updated policy in the app, update the version and effective date shown below, and describe material changes in the app\'s release notes; continued use after the effective date constitutes acceptance.',
               colorScheme,
             ),
             const SizedBox(height: 32),
@@ -105,7 +105,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 48),
             Center(
               child: Text(
-                'VERSION 2.0.0 - DECEMBER 2026',
+                'VERSION 2.1.0 - EFFECTIVE DECEMBER 17, 2026',
                 style: _safeGoogleFont(
                   () => GoogleFonts.chivoMono(
                     fontSize: 12,

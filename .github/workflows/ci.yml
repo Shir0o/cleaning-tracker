@@ -44,9 +44,6 @@ jobs:
           flutter-version: "3.47.9"
           cache: true
 
-      - name: Bootstrap .env from template
-        run: cp .env.example .env
-
       - name: Install dependencies
         run: flutter pub get
 
@@ -79,9 +76,6 @@ jobs:
           channel: 'stable'
           flutter-version: "3.47.9"
           cache: true
-
-      - name: Bootstrap .env from template
-        run: cp .env.example .env
 
       - name: Install dependencies
         run: flutter pub get
@@ -125,9 +119,6 @@ jobs:
           channel: 'stable'
           flutter-version: "3.47.9"
           cache: true
-
-      - name: Bootstrap .env from template
-        run: cp .env.example .env
 
       - name: Install dependencies
         run: flutter pub get
