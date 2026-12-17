@@ -32,8 +32,11 @@ void main() {
       findsOneWidget,
     );
 
-    // Verify footer
-    expect(find.text('VERSION 2.0.0 - DECEMBER 2026'), findsOneWidget);
+    // Verify footer / effective date
+    expect(
+      find.text('VERSION 2.1.0 - EFFECTIVE DECEMBER 17, 2026'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('PrivacyPolicyPage discloses current integrations and rights', (
@@ -50,13 +53,29 @@ void main() {
     expect(find.textContaining('opt-in'), findsOneWidget);
     expect(find.textContaining('drive.file'), findsOneWidget);
 
+    // Google account email/identifier is collected/displayed for Drive sync.
+    expect(find.textContaining('Google account email'), findsOneWidget);
+    expect(find.textContaining('Google account identifier'), findsWidgets);
+    expect(find.textContaining('Settings'), findsWidgets);
+
+    // CalOPPA/CCPA notice at collection: categories, purposes, changes.
+    expect(
+      find.textContaining('categories of personal information'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('purposes'), findsOneWidget);
+    expect(find.textContaining('policy changes'), findsOneWidget);
+    expect(find.textContaining('release notes'), findsOneWidget);
+
     // Fonts are bundled offline; reminders are local.
     expect(find.textContaining('bundled locally'), findsOneWidget);
     expect(find.textContaining('no runtime font requests'), findsOneWidget);
 
-    // Retention and Android auto-backup.
+    // Retention, Android auto-backup disabled, and iOS backup disclosure.
     expect(find.textContaining('allowBackup'), findsNothing);
     expect(find.textContaining('auto-backup is disabled'), findsOneWidget);
+    expect(find.textContaining('On iOS'), findsOneWidget);
+    expect(find.textContaining('iCloud or device backups'), findsOneWidget);
 
     // California rights and contact channel.
     expect(find.textContaining('California'), findsOneWidget);

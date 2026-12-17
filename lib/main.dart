@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:intl/intl.dart';
@@ -23,8 +22,6 @@ final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.light);
 String get googleServerClientId {
   const fromDefine = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   if (fromDefine.isNotEmpty) return fromDefine;
-  final fromEnv = dotenv.maybeGet('GOOGLE_SERVER_CLIENT_ID');
-  if (fromEnv != null && fromEnv.isNotEmpty) return fromEnv;
   return 'dummy_client_id';
 }
 
@@ -82,14 +79,6 @@ Future<void> _initBackgroundServices() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
-
-  if (!DashboardScreen.testingMode) {
-    try {
-      await dotenv.load(fileName: '.env', isOptional: true);
-    } catch (_) {
-      if (kDebugMode) debugPrint('dotenv initialization failed');
-    }
-  }
 
   final prefs = await SharedPreferences.getInstance();
   final savedTheme = prefs.getString('interfaceTheme') ?? 'LIGHT';

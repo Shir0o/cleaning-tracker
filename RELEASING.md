@@ -64,7 +64,7 @@ The pipeline needs six GitHub secrets under **Settings → Secrets and variables
 | `KEY_PASSWORD`            | Password for the upload key.                                            |
 | `STORE_PASSWORD`          | Password for the keystore file itself.                                  |
 | `PLAY_SUPPLY_JSON_KEY`    | Contents of the Play Console service-account JSON (release-manager).    |
-| `ENV_SECRETS`             | Contents of `.env` (including `GOOGLE_SERVER_CLIENT_ID` for Google Sign-In and Drive sync). Seeded into `.env` at build time. |
+| `ENV_SECRETS`             | Contents of `.env` (including `GOOGLE_SERVER_CLIENT_ID` for Google Sign-In and Drive sync). Passed to release builds via `--dart-define-from-file=.env`; never bundled as an asset. |
 
 > **Important:** `RELEASE_PLEASE_TOKEN` is mandatory for end-to-end automation. While `GITHUB_TOKEN`
 > has permission to create tags, GitHub's recursion prevention prevents tags created by `GITHUB_TOKEN`
