@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.9](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.8...v1.4.9) (2026-12-17)
+
+
+### Bug Fixes
+
+* **privacy:** stop bundling .env and complete privacy disclosures (closes [#100](https://github.com/Shir0o/cleaning-tracker/issues/100)) ([#101](https://github.com/Shir0o/cleaning-tracker/issues/101)) ([1eb1111](https://github.com/Shir0o/cleaning-tracker/commit/1eb111190586bc5e05db45c33a9d3ff76268b812))
+
 ## [1.4.8](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.7...v1.4.8) (2026-12-15)
 
 
