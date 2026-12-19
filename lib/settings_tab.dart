@@ -238,6 +238,21 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _handleDisconnect() async {
+    try {
+      await DriveService().setSyncEnabled(false);
+      await DriveService().signOut();
+      if (mounted) {
+        setState(() => _currentUser = null);
+        _showSnack(
+          'Drive sync disabled. Existing backups remain in Google Drive.',
+        );
+      }
+    } catch (_) {
+      if (mounted) _showSnack('Could not disconnect. Please try again.');
+    }
+  }
+
   Future<void> _handleRestore() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -452,6 +467,27 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
+              if (_currentUser != null) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: palette.text,
+                    side: BorderSide(color: palette.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: _handleDisconnect,
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Disconnect',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

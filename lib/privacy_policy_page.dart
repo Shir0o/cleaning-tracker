@@ -75,7 +75,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSectionTitle('03. GOOGLE DRIVE SYNC', colorScheme),
             _buildSectionText(
-              'Google Drive Sync is optional and opt-in: the app does not connect to Google or upload anything unless you enable sync in Settings. When enabled, Google Sign-In authorizes the app with the drive.file scope, which lets it access only files it creates. The app uploads cleaning_tracker_backup.json, containing your tasks, completion history, and app settings, to your personal Google Drive. We do not see or store your Google account credentials, email address, backup files, or other personal information on our own servers. The backup remains in your Drive until you delete it or disable sync.',
+              'Google Drive Sync is optional and opt-in: the app does not connect to Google or upload anything unless you enable sync in Settings. When enabled, Google Sign-In authorizes the app with the drive.file scope, which lets it access only files it creates. The app uploads cleaning_tracker_backup.json, containing your tasks, completion history, and app settings, to your personal Google Drive. We do not see or store your Google account credentials, email address, backup files, or other personal information on our own servers. The backup remains in your Drive until you delete it there; disabling sync stops future backups but does not delete existing backups.',
               colorScheme,
             ),
             const SizedBox(height: 32),
@@ -87,7 +87,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSectionTitle('05. DATA RETENTION & DELETION', colorScheme),
             _buildSectionText(
-              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. On iOS, local app data is included in iCloud or device backups unless you disable iCloud backup or exclude the app in your device backup settings. Any Drive backup remains in your Google Drive until you delete the file or disable sync. We hold no server-side copy of your data.',
+              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. On iOS, local app data is included in iCloud or device backups unless you disable iCloud backup or exclude the app in your device backup settings. Any Drive backup remains in your Google Drive until you delete the file there; disabling sync does not delete existing backups. We hold no server-side copy of your data.',
               colorScheme,
             ),
             const SizedBox(height: 32),
