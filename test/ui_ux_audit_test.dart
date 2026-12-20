@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cleaning_tracker/main.dart';
@@ -556,6 +557,117 @@ void main() {
         variant: 'chip_checkmark_dark',
         themeMode: ThemeMode.dark,
       );
+    });
+  });
+
+  testWidgets('detail_dark_with_history (390x844 @ 1.0x dark)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(390, 844), textScale: 1.0);
+      themeNotifier.value = ThemeMode.dark;
+
+      final now = DateTime.now();
+      DatabaseService.mockTasks = [
+        Task(
+          id: 1,
+          title: 'WASH DISHES',
+          interval: 'DAILY',
+          lastCompleted: now.subtract(const Duration(hours: 4)),
+          category: 'KITCHEN',
+          completions: [
+            now.subtract(const Duration(days: 2)),
+            now.subtract(const Duration(days: 1)),
+          ],
+        ),
+      ];
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('WASH DISHES'));
+      await captureAndAudit(tester, name: 'detail_dark_with_history');
+
+      // Completion-history remove button must be a 48dp tap target.
+      final removeButton = find.byTooltip('Remove this entry').first;
+      final removeRect = tester.getRect(removeButton);
+      expect(removeRect.width, greaterThanOrEqualTo(48.0));
+      expect(removeRect.height, greaterThanOrEqualTo(48.0));
+
+      const detailBg = Color(0xFF12140F);
+      for (final label in ['+1 day', '+3 days', '+1 week']) {
+        final buttonFinder = find.widgetWithText(OutlinedButton, label);
+        expect(buttonFinder, findsOneWidget);
+        final button = tester.widget<OutlinedButton>(buttonFinder);
+        final foreground = button.style!.foregroundColor!.resolve(
+          <WidgetState>{},
+        );
+        final side = button.style!.side!.resolve(<WidgetState>{});
+        expect(foreground, onTrackStatusColor(true));
+        expect(side?.color, onTrackStatusColor(true));
+        expect(
+          contrastRatio(foreground!, detailBg),
+          greaterThanOrEqualTo(4.5),
+          reason: '$label snooze button must meet WCAG AA in dark mode.',
+        );
+      }
+    });
+  });
+
+  testWidgets('detail_small_large_font (320x568 @ 1.6x)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(320, 568), textScale: 1.6);
+      themeNotifier.value = ThemeMode.light;
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('WASH DISHES'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('WASH DISHES'));
+      await captureAndAudit(tester, name: 'detail_small_large_font');
+
+      final detailScrollable = find.ancestor(
+        of: find.text('+1 week'),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('+1 week'),
+        100,
+        scrollable: detailScrollable,
+      );
+      await tester.pumpAndSettle();
+
+      final viewRect =
+          Offset.zero &
+          (tester.view.physicalSize / tester.view.devicePixelRatio);
+      for (final label in ['+1 day', '+3 days', '+1 week']) {
+        final labelFinder = find.text(label);
+        expect(labelFinder, findsOneWidget);
+        final text = tester.widget<Text>(labelFinder);
+        expect(text.maxLines, isNull);
+        expect(text.overflow, isNot(TextOverflow.ellipsis));
+
+        final paragraph = tester.renderObject<RenderParagraph>(labelFinder);
+        expect(paragraph.didExceedMaxLines, isFalse);
+
+        final labelRect = tester.getRect(labelFinder);
+        expect(labelRect.overlaps(viewRect), isTrue);
+        final buttonRect = tester.getRect(
+          find.widgetWithText(OutlinedButton, label),
+        );
+        expect(
+          labelRect.left,
+          greaterThanOrEqualTo(buttonRect.left),
+          reason: '$label must not overflow its button horizontally.',
+        );
+        expect(
+          labelRect.right,
+          lessThanOrEqualTo(buttonRect.right),
+          reason: '$label must not overflow its button horizontally.',
+        );
+      }
+      expect(tester.takeException(), isNull);
     });
   });
 
