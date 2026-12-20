@@ -2290,9 +2290,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: cardBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.delete_outline,
-                      color: Color(0xFFC2583F),
+                      color: overdueStatusColor(isDark),
                       size: 20,
                     ),
                   ),
@@ -2344,6 +2344,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fontWeight: FontWeight.w900,
                         color: statusColor,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -2353,11 +2354,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fontWeight: FontWeight.w700,
                         color: mutedText,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: double.infinity,
+                        minHeight: 52,
+                      ),
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF3A7D5C),
@@ -2388,14 +2392,70 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(child: _buildSnoozeButton('+1 day', 1, task)),
-                        const SizedBox(width: 8),
-                        Expanded(child: _buildSnoozeButton('+3 days', 3, task)),
-                        const SizedBox(width: 8),
-                        Expanded(child: _buildSnoozeButton('+1 week', 7, task)),
-                      ],
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const labels = ['+1 day', '+3 days', '+1 week'];
+                        final textScaler = MediaQuery.textScalerOf(context);
+                        final labelStyle = _nunito(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        );
+                        var maxLabelWidth = 0.0;
+                        for (final label in labels) {
+                          final painter = TextPainter(
+                            text: TextSpan(text: label, style: labelStyle),
+                            textDirection: Directionality.of(context),
+                            textScaler: textScaler,
+                          )..layout();
+                          if (painter.width > maxLabelWidth) {
+                            maxLabelWidth = painter.width;
+                          }
+                        }
+                        final perButtonWidth = (constraints.maxWidth - 16) / 3;
+                        final fitsRow = perButtonWidth >= maxLabelWidth + 24;
+                        if (fitsRow) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: _buildSnoozeButton(
+                                  '+1 day',
+                                  1,
+                                  task,
+                                  isDark,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildSnoozeButton(
+                                  '+3 days',
+                                  3,
+                                  task,
+                                  isDark,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildSnoozeButton(
+                                  '+1 week',
+                                  7,
+                                  task,
+                                  isDark,
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            _buildSnoozeButton('+1 day', 1, task, isDark),
+                            _buildSnoozeButton('+3 days', 3, task, isDark),
+                            _buildSnoozeButton('+1 week', 7, task, isDark),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 24),
                     Align(
@@ -2474,10 +2534,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       color: mutedText,
                                     ),
                                     tooltip: 'Remove this entry',
-                                    visualDensity: VisualDensity.compact,
                                     constraints: const BoxConstraints(
-                                      minWidth: 44,
-                                      minHeight: 44,
+                                      minWidth: 48,
+                                      minHeight: 48,
                                     ),
                                     onPressed: () =>
                                         _removeHistoryEntry(task, indexInTask),
@@ -2496,11 +2555,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSnoozeButton(String label, int days, Task task) {
+  Widget _buildSnoozeButton(String label, int days, Task task, bool isDark) {
+    final snoozeColor = onTrackStatusColor(isDark);
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF2E6B4E),
-        side: const BorderSide(color: Color(0xFF2E6B4E)),
+        foregroundColor: snoozeColor,
+        side: BorderSide(color: snoozeColor),
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -2508,8 +2568,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onPressed: () => _snooze(task, days),
       child: Text(
         label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style: _nunito(fontWeight: FontWeight.w800, fontSize: 13),
       ),
