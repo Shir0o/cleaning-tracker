@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.11](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.10...v1.4.11) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ui:** improve task detail dark contrast and snooze responsiveness ([#105](https://github.com/Shir0o/cleaning-tracker/issues/105)) ([f3f81e3](https://github.com/Shir0o/cleaning-tracker/commit/f3f81e3a5cf486dbea7e9256d0eff5f4caf53318))
+
 ## [1.4.10](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.9...v1.4.10) (2026-12-19)
 
 
