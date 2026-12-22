@@ -84,7 +84,9 @@ class DriveService extends ChangeNotifier {
   }
 
   void _logSafe(String message) {
-    debugPrint(sanitizeLogMessage(message));
+    if (kDebugMode) {
+      debugPrint(sanitizeLogMessage(message));
+    }
   }
 
   void _listenToAuth() {
@@ -283,7 +285,7 @@ class DriveService extends ChangeNotifier {
       }
 
       final fileId = fileList.files!.first.id!;
-      _logSafe('Downloading backup file (ID: $fileId)...');
+      _logSafe('Downloading backup file...');
 
       final media =
           await _driveApi!.files.get(
