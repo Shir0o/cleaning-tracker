@@ -760,7 +760,7 @@ void main() {
         300,
         scrollable: settingsScrollable,
       );
-      await tester.drag(settingsScrollable, const Offset(0, -120));
+      await tester.ensureVisible(find.text('Dark'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       expect(themeNotifier.value, ThemeMode.dark);

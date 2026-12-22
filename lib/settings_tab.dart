@@ -468,7 +468,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                         style: TextButton.styleFrom(
                           foregroundColor: palette.accentText,
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 40),
+                          minimumSize: const Size(48, 48),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         onPressed: () => Navigator.of(context).push(
