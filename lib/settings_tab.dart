@@ -170,35 +170,80 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     required String prefKey,
     required ValueChanged<String> apply,
   }) async {
+    final palette = _Palette(Theme.of(context).brightness == Brightness.dark);
     final picked = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: palette.card,
       showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: palette.text,
+                  ),
                 ),
               ),
-            ),
-            for (final option in options)
-              ListTile(
-                title: Text(
-                  _formatOption(option),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+              for (final option in options)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Material(
+                    color: option == current
+                        ? palette.tint
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => Navigator.pop(context, option),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _formatOption(option),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: option == current
+                                        ? FontWeight.w900
+                                        : FontWeight.w700,
+                                    color: option == current
+                                        ? palette.accentText
+                                        : palette.text,
+                                  ),
+                                ),
+                              ),
+                              if (option == current)
+                                Icon(Icons.check, color: palette.accentText),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                trailing: option == current
-                    ? const Icon(Icons.check, color: _primary)
-                    : null,
-                onTap: () => Navigator.pop(context, option),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -388,23 +433,35 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
         _card(
           palette,
           padding: const EdgeInsets.all(6),
-          child: Row(
-            children: [
-              for (final (value, label, icon) in const [
-                ('LIGHT', 'Light', Icons.light_mode_outlined),
-                ('DARK', 'Dark', Icons.dark_mode_outlined),
-                ('SYSTEM', 'System', Icons.phone_iphone),
-              ])
-                Expanded(
-                  child: _themeButton(
-                    palette,
-                    label: label,
-                    icon: icon,
-                    selected: _interfaceTheme == value,
-                    onTap: () => _setTheme(value),
-                  ),
-                ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final textScaler = MediaQuery.textScalerOf(context);
+              // "System" is the longest label (6 chars); reserve 1em per glyph
+              // so labels never need per-button scaling.
+              final inlineNeeds = 22 + textScaler.scale(13) * 6;
+              final perButton = constraints.maxWidth / 3 - 8;
+              final stacked =
+                  constraints.maxWidth < 330 || perButton < inlineNeeds;
+              return Row(
+                children: [
+                  for (final (value, label, icon) in const [
+                    ('LIGHT', 'Light', Icons.light_mode_outlined),
+                    ('DARK', 'Dark', Icons.dark_mode_outlined),
+                    ('SYSTEM', 'System', Icons.phone_iphone),
+                  ])
+                    Expanded(
+                      child: _themeButton(
+                        palette,
+                        label: label,
+                        icon: icon,
+                        selected: _interfaceTheme == value,
+                        stacked: stacked,
+                        onTap: () => _setTheme(value),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
         const SizedBox(height: 20),
@@ -416,8 +473,16 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _iconBadge(Icons.cloud_outlined, _primary, palette.tint),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: _iconBadge(
+                      Icons.cloud_outlined,
+                      _primary,
+                      palette.tint,
+                    ),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -591,6 +656,7 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     VoidCallback? onTap,
     bool enabled = true,
   }) {
+    final alignTop = subtitle != null;
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
@@ -600,8 +666,14 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
+              crossAxisAlignment: alignTop
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
               children: [
-                _iconBadge(icon, iconColor, iconTint ?? palette.tint),
+                Padding(
+                  padding: EdgeInsets.only(top: alignTop ? 2 : 0),
+                  child: _iconBadge(icon, iconColor, iconTint ?? palette.tint),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -653,39 +725,49 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     required String label,
     required IconData icon,
     required bool selected,
+    required bool stacked,
     required VoidCallback onTap,
   }) {
+    final color = selected ? palette.accentText : palette.text;
+    final iconWidget = Icon(icon, size: 16, color: color);
+    final labelWidget = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color),
+    );
     return Material(
       color: selected ? palette.tint : Colors.transparent,
       borderRadius: BorderRadius.circular(11),
       child: InkWell(
         borderRadius: BorderRadius.circular(11),
         onTap: onTap,
-        child: SizedBox(
-          height: 48,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: selected ? palette.accentText : palette.text,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: selected ? palette.accentText : palette.text,
+            padding: EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: stacked ? 6 : 8,
+            ),
+            child: Center(
+              child: stacked
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        iconWidget,
+                        const SizedBox(height: 4),
+                        labelWidget,
+                      ],
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        iconWidget,
+                        const SizedBox(width: 6),
+                        labelWidget,
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

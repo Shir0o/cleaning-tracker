@@ -299,6 +299,64 @@ void main() {
     });
   });
 
+  /// Asserts the three Appearance segmented buttons render their labels at the
+  /// same visual scale (no per-button FittedBox shrinkage) and >= 48dp height.
+  void expectAppearanceButtonsUniform(WidgetTester tester) {
+    const labels = ['Light', 'Dark', 'System'];
+    final fontSizes = <String, double?>{};
+    final heights = <String, double>{};
+
+    for (final label in labels) {
+      final finder = find.text(label);
+      expect(
+        finder,
+        findsOneWidget,
+        reason: 'Appearance button "$label" should be rendered.',
+      );
+      final text = tester.widget<Text>(finder);
+      expect(text.maxLines, 1, reason: '"$label" should stay on one line.');
+      expect(
+        text.softWrap,
+        isFalse,
+        reason: '"$label" should not wrap inside the segmented control.',
+      );
+      expect(
+        find.ancestor(of: finder, matching: find.byType(FittedBox)),
+        findsNothing,
+        reason:
+            '"$label" must not be individually scaled by its own FittedBox; '
+            'all three labels must share one visual scale.',
+      );
+      fontSizes[label] = text.style?.fontSize;
+      heights[label] = tester.getSize(finder).height;
+
+      final buttonRect = tester.getRect(
+        find.ancestor(of: finder, matching: find.byType(InkWell)).first,
+      );
+      expect(
+        buttonRect.height,
+        greaterThanOrEqualTo(48.0),
+        reason: 'Appearance button "$label" must be at least 48dp tall.',
+      );
+    }
+
+    final referenceFontSize = fontSizes['Light'];
+    final referenceHeight = heights['Light']!;
+    expect(referenceFontSize, isNotNull);
+    for (final label in labels.skip(1)) {
+      expect(
+        fontSizes[label],
+        referenceFontSize,
+        reason: '"$label" must use the same font size as "Light".',
+      );
+      expect(
+        heights[label],
+        closeTo(referenceHeight, 0.01),
+        reason: '"$label" must render at the same height as "Light".',
+      );
+    }
+  }
+
   testWidgets('settings_small_large_font (320x568 @ 1.6x)', (
     WidgetTester tester,
   ) async {
@@ -321,6 +379,57 @@ void main() {
         scrollable: settingsScrollable,
       );
       await captureAndAudit(tester, name: 'settings_small_large_font');
+      expectAppearanceButtonsUniform(tester);
+    });
+  });
+
+  testWidgets('e2e_settings_heads_up_small_large_font (320x568 @ 1.6x)', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(320, 568), textScale: 1.6);
+      themeNotifier.value = ThemeMode.light;
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+
+      final settingsScrollable = find.descendant(
+        of: find.byType(SettingsTab),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Heads-up'),
+        200,
+        scrollable: settingsScrollable,
+      );
+      await tester.ensureVisible(find.text('Heads-up'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heads-up'));
+      await captureAndAudit(
+        tester,
+        name: 'e2e_settings_heads_up_small_large_font',
+      );
+      expect(find.byIcon(Icons.check), findsOneWidget);
+    });
+  });
+
+  testWidgets('e2e_settings_heads_up_sheet dark-mode WCAG audit', (
+    WidgetTester tester,
+  ) async {
+    await withSemantics(tester, () async {
+      configureView(tester, size: const Size(390, 844), textScale: 1.0);
+      themeNotifier.value = ThemeMode.dark;
+
+      await tester.pumpWidget(const CleaningTrackerApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Heads-up'));
+      await captureAndAudit(tester, name: 'e2e_settings_heads_up_sheet_dark');
+      expect(find.byIcon(Icons.check), findsOneWidget);
     });
   });
 

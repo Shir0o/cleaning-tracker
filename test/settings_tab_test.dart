@@ -97,6 +97,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
+      // All three Appearance labels share one scale with no per-button
+      // FittedBox shrinkage, and each keeps a >= 48dp tap target.
+      final fontSizes = <String, double?>{};
+      final heights = <String, double>{};
+      for (final label in ['Light', 'Dark', 'System']) {
+        final finder = find.text(label);
+        expect(finder, findsOneWidget);
+        final text = tester.widget<Text>(finder);
+        expect(text.maxLines, 1);
+        expect(text.softWrap, isFalse);
+        expect(
+          find.ancestor(of: finder, matching: find.byType(FittedBox)),
+          findsNothing,
+        );
+        fontSizes[label] = text.style?.fontSize;
+        heights[label] = tester.getSize(finder).height;
+        expect(
+          tester
+              .getRect(
+                find.ancestor(of: finder, matching: find.byType(InkWell)).first,
+              )
+              .height,
+          greaterThanOrEqualTo(48.0),
+        );
+      }
+      expect(fontSizes['Dark'], fontSizes['Light']);
+      expect(fontSizes['System'], fontSizes['Light']);
+      expect(heights['Dark'], closeTo(heights['Light']!, 0.01));
+      expect(heights['System'], closeTo(heights['Light']!, 0.01));
+
       await tester.scrollUntilVisible(
         find.text('Sign in to back up'),
         300,
@@ -106,6 +136,59 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Heads-up picker sheet fits 320x568 @ 1.6x', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    final settingsScrollable = find.descendant(
+      of: find.byType(SettingsTab),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Heads-up'),
+      200,
+      scrollable: settingsScrollable,
+    );
+    await tester.ensureVisible(find.text('Heads-up'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Heads-up'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final sheetList = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(ListView),
+    );
+    expect(sheetList, findsOneWidget);
+    expect(
+      tester.getSize(sheetList).height,
+      lessThanOrEqualTo(568 * 0.75 + 0.01),
+    );
+
+    // The current value ('2 days') is highlighted and every option row meets
+    // the 48dp minimum tap height.
+    final selectedFinder = find.text('2 days');
+    expect(selectedFinder, findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    for (final label in ['Same day', '1 day', '2 days']) {
+      final inkWell = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(InkWell),
+      );
+      expect(inkWell, findsWidgets);
+      expect(tester.getSize(inkWell.first).height, greaterThanOrEqualTo(48.0));
+    }
+  });
 
   testWidgets('dashboard Settings tab shows SettingsTab', (tester) async {
     await tester.pumpWidget(const CleaningTrackerApp());
