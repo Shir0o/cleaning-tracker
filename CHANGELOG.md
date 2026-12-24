@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.13](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.12...v1.4.13) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ui:** polish Settings picker sheets and small-screen layout ([#113](https://github.com/Shir0o/cleaning-tracker/issues/113)) ([d5f1c42](https://github.com/Shir0o/cleaning-tracker/commit/d5f1c42f76cf7b4eb3133232746b66f0450df863))
+
 ## [1.4.12](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.11...v1.4.12) (2026-12-22)
 
 
