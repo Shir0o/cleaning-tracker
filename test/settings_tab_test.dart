@@ -312,6 +312,32 @@ void main() {
     expect(find.byType(LogHistoryPage), findsOneWidget);
   });
 
+  testWidgets('Backup card shows Notice at Collection before sign-in', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Notice at Collection'), findsOneWidget);
+    expect(find.textContaining('Google account email address'), findsOneWidget);
+    expect(find.textContaining('Google account identifier'), findsOneWidget);
+    expect(find.text('Sign in to back up'), findsOneWidget);
+  });
+
+  testWidgets('Notice at Collection Privacy Policy link opens policy', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrivacyPolicyPage), findsOneWidget);
+  });
+
   testWidgets('Privacy policy opens PrivacyPolicyPage', (tester) async {
     _useTallScreen(tester);
     await tester.pumpWidget(_app());

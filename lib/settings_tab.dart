@@ -501,6 +501,56 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
                 ],
               ),
               const SizedBox(height: 14),
+              if (_currentUser == null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: palette.tint,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Notice at Collection',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: palette.text,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Signing in with Google provides this app with your '
+                        'Google account email address and Google account '
+                        'identifier to display the connected account and '
+                        'authorize Google Drive backup. Your data stays on '
+                        'your device and in your own Google Drive.',
+                        style: palette.subtitle,
+                      ),
+                      const SizedBox(height: 4),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: palette.accentText,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(48, 48),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const PrivacyPolicyPage(),
+                          ),
+                        ),
+                        child: const Text(
+                          'Privacy Policy',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               if (_currentUser == null)
                 _primaryButton('Sign in to back up', _handleSignIn)
               else
