@@ -1,0 +1,41 @@
+# Add a chore, finish it, see when it is due next, and get a notification.
+appId: com.cleaningtracker.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Add task"
+    timeout: 60000
+
+# Dishes repeat every day.
+- tapOn: "Add task"
+- tapOn: "Add WASH DISHES"
+- tapOn: "Close"
+- tapOn: "Mark WASH DISHES complete"
+- extendedWaitUntil:
+    visible: "UNDO"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ".*Due in 1d.*"
+    timeout: 20000
+
+# The chore is still there after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Due in 1d.*"
+    timeout: 60000
+
+# Reminders reach the notification shade.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Send a test notification.*"
+    direction: DOWN
+- tapOn: "Send a test notification.*"
+- swipe:
+    start: 50%, 0%
+    end: 50%, 80%
+- extendedWaitUntil:
+    visible: "TEST NOTIFICATION"
+    timeout: 20000
+- back
