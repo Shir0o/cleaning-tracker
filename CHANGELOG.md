@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.14](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.13...v1.4.14) (2026-12-27)
+
+
+### Bug Fixes
+
+* show reminders without closing the app, and check it before each release ([#115](https://github.com/Shir0o/cleaning-tracker/issues/115)) ([9807184](https://github.com/Shir0o/cleaning-tracker/commit/98071840119e666ff5562d53ec8833dfa231ea48))
+
 ## [1.4.13](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.12...v1.4.13) (2026-12-24)
 
 
