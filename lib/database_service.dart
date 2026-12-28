@@ -79,7 +79,10 @@ class DatabaseService {
     if (testingMode && _mockDb == null) return;
     final prefs = await SharedPreferences.getInstance();
     final isMigrated = prefs.getBool('migration_complete') ?? false;
-    if (isMigrated) return;
+    if (isMigrated) {
+      await prefs.remove('tasks');
+      return;
+    }
 
     final taskStrings = prefs.getStringList('tasks') ?? [];
     if (taskStrings.isNotEmpty) {
@@ -91,6 +94,7 @@ class DatabaseService {
     }
 
     await prefs.setBool('migration_complete', true);
+    await prefs.remove('tasks');
   }
 
   Future<int> insertTask(Task task) async {
