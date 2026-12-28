@@ -279,7 +279,9 @@ void main() {
     test('skips work when migration_complete is already true', () async {
       SharedPreferences.setMockInitialValues({
         'migration_complete': true,
-        'tasks': [jsonEncode({'title': 'Leftover'})],
+        'tasks': [
+          jsonEncode({'title': 'Leftover'}),
+        ],
       });
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('migration_complete'), isTrue);
