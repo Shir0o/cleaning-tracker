@@ -296,6 +296,66 @@ void main() {
         textScale: 1.6,
         themeMode: ThemeMode.light,
       );
+
+      final viewport =
+          Offset.zero &
+          (tester.view.physicalSize / tester.view.devicePixelRatio);
+      final cardFinder = find.ancestor(
+        of: find.text('CLEAN SHOWER'),
+        matching: find.byType(InkWell),
+      );
+      expect(cardFinder, findsWidgets);
+      final cardRect = tester.getRect(cardFinder.first);
+
+      for (final label in ['CLEAN SHOWER', 'Bathroom', '1d overdue']) {
+        final finder = find.text(label);
+        expect(
+          finder,
+          findsOneWidget,
+          reason: '"$label" should be rendered on the Due tab.',
+        );
+        final text = tester.widget<Text>(finder);
+        expect(
+          text.maxLines,
+          isNull,
+          reason: '"$label" must not clamp its line count.',
+        );
+        expect(
+          text.overflow,
+          isNot(TextOverflow.ellipsis),
+          reason: '"$label" must not truncate with an ellipsis.',
+        );
+        final renderParagraph = tester.renderObject<RenderParagraph>(finder);
+        expect(
+          renderParagraph.didExceedMaxLines,
+          isFalse,
+          reason: '"$label" should not exceed max lines.',
+        );
+
+        final rect = tester.getRect(finder);
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(cardRect.left),
+          reason: '"$label" should stay inside the card on the left.',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(cardRect.right),
+          reason: '"$label" should stay inside the card on the right.',
+        );
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(viewport.left),
+          reason: '"$label" should stay inside the viewport on the left.',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(viewport.right),
+          reason: '"$label" should stay inside the viewport on the right.',
+        );
+      }
+
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -731,7 +791,12 @@ void main() {
 
       await tester.pumpWidget(const CleaningTrackerApp());
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('WASH DISHES'));
+      // Wrapped task cards push the second card below the fold at 1.6x.
+      await tester.scrollUntilVisible(
+        find.text('WASH DISHES'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('WASH DISHES'));
       await captureAndAudit(tester, name: 'detail_small_large_font');

@@ -1192,43 +1192,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             color: textColor,
                           ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              roomTheme.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _nunito(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: isDark
-                                    ? const Color(0xFF9AA48F)
-                                    : const Color(0xFF56604E),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
                           Text(
-                            '•',
-                            style: TextStyle(color: statusColor, fontSize: 10),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              statusLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _nunito(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: statusColor,
-                              ),
+                            roomTheme.name,
+                            style: _nunito(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? const Color(0xFF9AA48F)
+                                  : const Color(0xFF56604E),
                             ),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '•',
+                                style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 10,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  statusLabel,
+                                  style: _nunito(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
