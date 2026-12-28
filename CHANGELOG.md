@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.15](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.14...v1.4.15) (2026-12-28)
+
+
+### Bug Fixes
+
+* **privacy:** clear legacy tasks key and pin Maestro checksum ([#117](https://github.com/Shir0o/cleaning-tracker/issues/117)) ([877c462](https://github.com/Shir0o/cleaning-tracker/commit/877c462b7501e8144f0bfd74c80b569f574e328b))
+* **ui:** wrap Due tab task card title and metadata ([#119](https://github.com/Shir0o/cleaning-tracker/issues/119)) ([5b6b714](https://github.com/Shir0o/cleaning-tracker/commit/5b6b7148d8d8bd79d0a04b3cf0298863dd67f7a6))
+
 ## [1.4.14](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.13...v1.4.14) (2026-12-27)
 
 
