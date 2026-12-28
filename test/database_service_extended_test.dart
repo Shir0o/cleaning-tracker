@@ -277,14 +277,19 @@ void main() {
 
   group('DatabaseService.migrateFromSharedPreferences', () {
     test('skips work when migration_complete is already true', () async {
-      SharedPreferences.setMockInitialValues({'migration_complete': true});
+      SharedPreferences.setMockInitialValues({
+        'migration_complete': true,
+        'tasks': [jsonEncode({'title': 'Leftover'})],
+      });
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('migration_complete'), isTrue);
+      expect(prefs.getStringList('tasks'), isNotNull);
 
       // With the flag set, the migration is a no-op and must not touch the DB.
       await databaseService.migrateFromSharedPreferences();
 
       verifyNever(() => mockDb.transaction(any()));
+      expect(prefs.getStringList('tasks'), isNull);
     });
 
     test('imports existing tasks from SharedPreferences using batch', () async {
@@ -320,6 +325,7 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('migration_complete'), isTrue);
+      expect(prefs.getStringList('tasks'), isNull);
     });
   });
 }
