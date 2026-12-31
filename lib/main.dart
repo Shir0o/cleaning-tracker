@@ -175,8 +175,10 @@ class RoomTheme {
   final IconData icon;
   final Color tintLight;
   final Color accentLight;
+  final Color textAccentLight;
   final Color tintDark;
   final Color accentDark;
+  final Color textAccentDark;
 
   const RoomTheme({
     required this.name,
@@ -184,12 +186,18 @@ class RoomTheme {
     required this.icon,
     required this.tintLight,
     required this.accentLight,
+    required this.textAccentLight,
     required this.tintDark,
     required this.accentDark,
+    required this.textAccentDark,
   });
 
   Color tint(bool isDark) => isDark ? tintDark : tintLight;
   Color accent(bool isDark) => isDark ? accentDark : accentLight;
+
+  /// Hue-matched accent shade guaranteed to meet WCAG 2.2 AA (>= 4.5:1)
+  /// contrast for text on tinted headers, count pills, and white/dark cards.
+  Color textAccent(bool isDark) => isDark ? textAccentDark : textAccentLight;
 }
 
 const List<RoomTheme> roomThemes = [
@@ -199,8 +207,10 @@ const List<RoomTheme> roomThemes = [
     icon: Icons.countertops_outlined,
     tintLight: Color(0xFFEAF3EC),
     accentLight: Color(0xFF3A7D5C),
+    textAccentLight: Color(0xFF2D6147),
     tintDark: Color(0x2E4A9B73),
     accentDark: Color(0xFF7FD3A4),
+    textAccentDark: Color(0xFF84D8A9),
   ),
   RoomTheme(
     name: 'Bathroom',
@@ -208,8 +218,10 @@ const List<RoomTheme> roomThemes = [
     icon: Icons.bathtub_outlined,
     tintLight: Color(0xFFE7F0F4),
     accentLight: Color(0xFF3F7F9C),
+    textAccentLight: Color(0xFF2E5C72),
     tintDark: Color(0x333F7F9C),
     accentDark: Color(0xFF7CBCD8),
+    textAccentDark: Color(0xFF90C8E0),
   ),
   RoomTheme(
     name: 'Bedroom',
@@ -217,8 +229,10 @@ const List<RoomTheme> roomThemes = [
     icon: Icons.bed_outlined,
     tintLight: Color(0xFFF1ECF5),
     accentLight: Color(0xFF7A5DB0),
+    textAccentLight: Color(0xFF644892),
     tintDark: Color(0x3D7A5DB0),
     accentDark: Color(0xFFBDA0E2),
+    textAccentDark: Color(0xFFCEB8EA),
   ),
   RoomTheme(
     name: 'Living room',
@@ -226,8 +240,10 @@ const List<RoomTheme> roomThemes = [
     icon: Icons.chair_outlined,
     tintLight: Color(0xFFF4EFE6),
     accentLight: Color(0xFFB0803F),
+    textAccentLight: Color(0xFF735329),
     tintDark: Color(0x38B0803F),
     accentDark: Color(0xFFD9AC72),
+    textAccentDark: Color(0xFFE5C49A),
   ),
   RoomTheme(
     name: 'Laundry',
@@ -235,8 +251,10 @@ const List<RoomTheme> roomThemes = [
     icon: Icons.local_laundry_service_outlined,
     tintLight: Color(0xFFEEF1EA),
     accentLight: Color(0xFF5C7A52),
+    textAccentLight: Color(0xFF475F3F),
     tintDark: Color(0x3D5C7A52),
     accentDark: Color(0xFF9FBF90),
+    textAccentDark: Color(0xFFB0CBA4),
   ),
 ];
 
@@ -1319,7 +1337,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: _nunito(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: rt.accent(isDark),
+                          color: rt.textAccent(isDark),
                         ),
                       ),
                       const Spacer(),
@@ -1337,7 +1355,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           style: _nunito(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: rt.accent(isDark),
+                            color: rt.textAccent(isDark),
                           ),
                         ),
                       ),
@@ -1657,7 +1675,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: _nunito(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: rt.accent(isDark),
+                        color: rt.textAccent(isDark),
                       ),
                     ),
                   ],
