@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.16](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.15...v1.4.16) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ui:** raise room theme text contrast to WCAG AA ([#121](https://github.com/Shir0o/cleaning-tracker/issues/121)) ([2bd8d17](https://github.com/Shir0o/cleaning-tracker/commit/2bd8d177834dc796aa40642e9ff17559ed787b93))
+
 ## [1.4.15](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.14...v1.4.15) (2026-12-28)
 
 
