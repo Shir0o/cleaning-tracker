@@ -130,6 +130,114 @@ void main() {
     return (lighter + 0.05) / (darker + 0.05);
   }
 
+  testWidgets('room theme text meets WCAG 2.2 AA contrast (light & dark)', (
+    WidgetTester tester,
+  ) async {
+    final now = DateTime.now();
+    var nextId = 1;
+    final tasks = <Task>[];
+    for (var i = 0; i < roomThemes.length; i++) {
+      final rt = roomThemes[i];
+      for (var j = 0; j <= i; j++) {
+        tasks.add(
+          Task(
+            id: nextId++,
+            title: '${rt.name.toUpperCase()} TASK ${j + 1}',
+            interval: 'DAILY',
+            lastCompleted: now,
+            category: rt.categoryKey,
+          ),
+        );
+      }
+    }
+    DatabaseService.mockTasks = tasks;
+
+    for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {
+      await withSemantics(tester, () async {
+        configureView(tester, size: const Size(390, 2400), textScale: 1.0);
+        themeNotifier.value = themeMode;
+        await tester.pumpWidget(const CleaningTrackerApp());
+        await tester.pumpAndSettle();
+
+        final isDark = themeMode == ThemeMode.dark;
+        final modeLabel = isDark ? 'dark' : 'light';
+        final cardBg = isDark ? const Color(0xFF1E211A) : Colors.white;
+
+        // Rooms tab: room header titles and count pills for all 5 rooms.
+        await tester.tap(find.byIcon(Icons.grid_view_outlined));
+        await tester.pumpAndSettle();
+
+        for (var i = 0; i < roomThemes.length; i++) {
+          final rt = roomThemes[i];
+          final headerBg = Color.alphaBlend(rt.tint(isDark), cardBg);
+
+          final titleFinder = find.text(rt.name);
+          expect(
+            titleFinder,
+            findsOneWidget,
+            reason: '${rt.name} header should be visible on the Rooms tab.',
+          );
+          final titleColor = tester.widget<Text>(titleFinder).style!.color!;
+          expect(titleColor, rt.textAccent(isDark));
+          expect(
+            contrastRatio(titleColor, headerBg),
+            greaterThanOrEqualTo(4.5),
+            reason:
+                '${rt.name} ($modeLabel) header title must meet WCAG 2.2 AA '
+                '4.5:1 contrast against its tinted header.',
+          );
+
+          final count = i + 1;
+          final pillLabel = '$count task${count == 1 ? '' : 's'}';
+          final pillFinder = find.text(pillLabel);
+          expect(
+            pillFinder,
+            findsOneWidget,
+            reason: '${rt.name} count pill should show "$pillLabel".',
+          );
+          final pillColor = tester.widget<Text>(pillFinder).style!.color!;
+          final pillBg = Color.alphaBlend(
+            rt.accent(isDark).withValues(alpha: 0.15),
+            headerBg,
+          );
+          expect(pillColor, rt.textAccent(isDark));
+          expect(
+            contrastRatio(pillColor, pillBg),
+            greaterThanOrEqualTo(4.5),
+            reason:
+                '${rt.name} ($modeLabel) count pill text must meet WCAG 2.2 AA '
+                '4.5:1 contrast against its tinted pill background.',
+          );
+        }
+
+        // Stats tab: room breakdown on-track label for all 5 rooms.
+        await tester.tap(find.byIcon(Icons.bar_chart_outlined));
+        await tester.pumpAndSettle();
+
+        for (var i = 0; i < roomThemes.length; i++) {
+          final rt = roomThemes[i];
+          final count = i + 1;
+          final statusLabel = '$count/$count on track (100%)';
+          final statusFinder = find.text(statusLabel);
+          expect(
+            statusFinder,
+            findsOneWidget,
+            reason: '${rt.name} stats breakdown row should render.',
+          );
+          final statusColor = tester.widget<Text>(statusFinder).style!.color!;
+          expect(statusColor, rt.textAccent(isDark));
+          expect(
+            contrastRatio(statusColor, cardBg),
+            greaterThanOrEqualTo(4.5),
+            reason:
+                '${rt.name} ($modeLabel) stats breakdown text must meet '
+                'WCAG 2.2 AA 4.5:1 contrast against the card.',
+          );
+        }
+      });
+    }
+  });
+
   /// Asserts every visible [ChoiceChip] uses a white checkmark and that each
   /// selected chip's checkmark reaches >= 4.5:1 contrast against its selected
   /// fill, so the checkmark stays legible next to the white selected label in
