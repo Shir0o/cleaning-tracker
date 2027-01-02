@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'presets_page.dart';
+import 'models.dart';
 
 class AddTaskPage extends StatefulWidget {
   static bool testingMode = false;
@@ -20,6 +21,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     text: '14',
   );
   String _customIntervalUnit = 'DAYS';
+  String? _customIntervalError;
 
   TextStyle _safeGoogleFont(TextStyle Function() fontFn) {
     if (AddTaskPage.testingMode) return const TextStyle();
@@ -37,6 +39,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
   void _parseAndSetInterval(String interval) {
     setState(() {
       _selectedInterval = interval;
+      _customIntervalError = null;
 
       // Map common intervals to our standard buttons if they match exactly
       if (interval == '7 DAYS' ||
@@ -336,6 +339,11 @@ class _AddTaskPageState extends State<AddTaskPage> {
                           controller: _customIntervalController,
                           keyboardType: TextInputType.number,
                           cursorColor: colorScheme.primary,
+                          onChanged: (_) {
+                            if (_customIntervalError != null) {
+                              setState(() => _customIntervalError = null);
+                            }
+                          },
                           style: _safeGoogleFont(
                             () => GoogleFonts.chivoMono(
                               fontSize: 24,
@@ -415,6 +423,19 @@ class _AddTaskPageState extends State<AddTaskPage> {
                     ),
                   ],
                 ),
+                if (_customIntervalError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _customIntervalError!,
+                    style: _safeGoogleFont(
+                      () => GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ],
           ),
@@ -443,8 +464,15 @@ class _AddTaskPageState extends State<AddTaskPage> {
               if (_nameController.text.isNotEmpty) {
                 String interval = _selectedInterval;
                 if (_selectedInterval == 'CUSTOM') {
+                  final amountError = intervalAmountError(
+                    _customIntervalController.text,
+                  );
+                  if (amountError != null) {
+                    setState(() => _customIntervalError = amountError);
+                    return;
+                  }
                   interval =
-                      '${_customIntervalController.text} $_customIntervalUnit';
+                      '${_customIntervalController.text.trim()} $_customIntervalUnit';
                 }
                 Navigator.of(context).pop({
                   'name': _nameController.text,
@@ -492,6 +520,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
           onTap: () {
             setState(() {
               _selectedInterval = text;
+              _customIntervalError = null;
             });
           },
           child: Center(

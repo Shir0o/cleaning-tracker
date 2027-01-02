@@ -1,5 +1,15 @@
 import 'package:intl/intl.dart';
 
+/// Returns a message when a custom interval amount is not a whole number of at
+/// least 1, or null when it is valid.
+String? intervalAmountError(String text) {
+  final value = int.tryParse(text.trim());
+  if (value == null || value < 1) {
+    return 'Enter a whole number of 1 or more';
+  }
+  return null;
+}
+
 class Task {
   final int? id;
   final String title;
