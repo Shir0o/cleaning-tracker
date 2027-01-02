@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -205,7 +206,7 @@ class AiConnector {
       'id': id,
       'title': task.title,
       'room': task.category,
-      'every_days': task.intervalDuration.inDays,
+      'every_days': math.max(1, task.intervalDuration.inDays),
       'due_on': _localDay(dueOn),
       'snoozed_until': task.snoozedUntil == null
           ? null

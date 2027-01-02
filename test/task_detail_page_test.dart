@@ -114,5 +114,62 @@ void main() {
         reason: '0% cleanliness should be displayed in error color (red)',
       );
     });
+
+    for (final invalid in ['0', '-2', 'abc']) {
+      testWidgets('refuses custom interval "$invalid"', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: TaskDetailPage(
+              task: Task(
+                title: 'HVAC FILTER',
+                interval: '7 DAYS',
+                lastCompleted: DateTime.now(),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('INTERVAL'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('CUSTOM'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, invalid);
+        await tester.tap(find.text('SET INTERVAL'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('SET INTERVAL'), findsOneWidget);
+        expect(find.text('Enter a whole number of 1 or more'), findsOneWidget);
+        expect(find.text('7 DAYS'), findsOneWidget);
+      });
+    }
+
+    testWidgets('accepts a positive custom interval', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TaskDetailPage(
+            task: Task(
+              title: 'HVAC FILTER',
+              interval: '7 DAYS',
+              lastCompleted: DateTime.now(),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('INTERVAL'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CUSTOM'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '3');
+      await tester.tap(find.text('SET INTERVAL'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('SET INTERVAL'), findsNothing);
+      expect(find.text('3 DAYS'), findsOneWidget);
+    });
   });
 }

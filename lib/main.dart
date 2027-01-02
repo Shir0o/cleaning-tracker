@@ -98,7 +98,10 @@ Future<void> main() async {
 }
 
 class CleaningTrackerApp extends StatefulWidget {
-  const CleaningTrackerApp({super.key});
+  const CleaningTrackerApp({super.key, this.connector});
+
+  /// Overridable for tests.
+  final AiConnector? connector;
 
   @override
   State<CleaningTrackerApp> createState() => _CleaningTrackerAppState();
@@ -106,6 +109,8 @@ class CleaningTrackerApp extends StatefulWidget {
 
 class _CleaningTrackerAppState extends State<CleaningTrackerApp>
     with WidgetsBindingObserver {
+  late final AiConnector _connector = widget.connector ?? AiConnector.instance;
+
   @override
   void initState() {
     super.initState();
@@ -124,7 +129,7 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
       DriveService().syncFiles().catchError((_) {
         if (kDebugMode) debugPrint('Background sync failed');
       });
-      AiConnector.instance.publishIfChanged().catchError((_) {
+      _connector.publishIfChanged().catchError((_) {
         if (kDebugMode) debugPrint('Background connector publish failed');
       });
     }

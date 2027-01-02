@@ -60,4 +60,95 @@ void main() {
 
     expect(find.text('MONTHS'), findsOneWidget);
   });
+
+  for (final invalid in ['0', '-2', 'abc']) {
+    testWidgets('AddTaskPage refuses custom interval "$invalid"', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      Map<String, String>? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () async {
+                  result = await Navigator.of(context)
+                      .push<Map<String, String>>(
+                        MaterialPageRoute(builder: (_) => const AddTaskPage()),
+                      );
+                },
+                child: const Text('OPEN'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OPEN'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('add_task_name_field')),
+        'Vacuum',
+      );
+      await tester.tap(find.text('CUSTOM'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(2), invalid);
+      await tester.ensureVisible(find.text('INITIALIZE TRACKER'));
+      await tester.tap(find.text('INITIALIZE TRACKER'));
+      await tester.pumpAndSettle();
+
+      expect(result, isNull);
+      expect(find.text('NEW SYSTEM'), findsOneWidget);
+      expect(find.text('Enter a whole number of 1 or more'), findsOneWidget);
+    });
+  }
+
+  testWidgets('AddTaskPage accepts a positive custom interval', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    Map<String, String>? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async {
+                result = await Navigator.of(context).push<Map<String, String>>(
+                  MaterialPageRoute(builder: (_) => const AddTaskPage()),
+                );
+              },
+              child: const Text('OPEN'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('add_task_name_field')),
+      'Vacuum',
+    );
+    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(2), '3');
+    await tester.ensureVisible(find.text('INITIALIZE TRACKER'));
+    await tester.tap(find.text('INITIALIZE TRACKER'));
+    await tester.pumpAndSettle();
+
+    expect(result?['interval'], '3 DAYS');
+  });
 }

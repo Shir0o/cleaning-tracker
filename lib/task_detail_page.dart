@@ -88,6 +88,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
   void _showCustomIntervalDialog() {
     final controller = TextEditingController();
     String unit = 'DAYS';
+    String? error;
     showDialog(
       context: context,
       builder: (context) {
@@ -110,8 +111,17 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                     TextField(
                       controller: controller,
                       keyboardType: TextInputType.number,
+                      onChanged: (_) {
+                        if (error != null) {
+                          setDialogState(() => error = null);
+                        }
+                      },
                       decoration: const InputDecoration(hintText: 'VALUE...'),
                     ),
+                    if (error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(error!, style: TextStyle(color: colorScheme.error)),
+                    ],
                     DropdownButton<String>(
                       value: unit,
                       items: ['DAYS', 'WEEKS', 'MONTHS']
@@ -125,9 +135,16 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                     ElevatedButton(
                       onPressed: () {
                         if (controller.text.isNotEmpty) {
+                          final amountError = intervalAmountError(
+                            controller.text,
+                          );
+                          if (amountError != null) {
+                            setDialogState(() => error = amountError);
+                            return;
+                          }
                           setState(() {
                             _currentTask = _currentTask.copyWith(
-                              interval: '${controller.text} $unit',
+                              interval: '${controller.text.trim()} $unit',
                             );
                           });
                           Navigator.pop(context);

@@ -73,6 +73,7 @@ void main() {
   Task task({
     int id = 1,
     String title = 'Vacuum',
+    String interval = '7 DAYS',
     String category = 'BEDROOM',
     String notes = '',
     DateTime? lastCompleted,
@@ -81,7 +82,7 @@ void main() {
   }) => Task(
     id: id,
     title: title,
-    interval: '7 DAYS',
+    interval: interval,
     category: category,
     notes: notes,
     lastCompleted: lastCompleted ?? DateTime(2026, 3, 1),
@@ -184,6 +185,24 @@ void main() {
 
       expect(worker.snapshot!.single['done'], isEmpty);
       expect(worker.snapshot!.single['due_on'], '2026-03-15');
+    },
+  );
+
+  test(
+    'sends at least one day for a chore with a zero or invalid interval',
+    () async {
+      DatabaseService.mockTasks = [
+        task(id: 1, interval: '0 DAYS'),
+        task(id: 2, interval: '-3 DAYS'),
+        task(id: 3, interval: 'abc DAYS'),
+      ];
+
+      await connector.turnOn(settings());
+
+      expect(
+        worker.snapshot!.map((chore) => chore['every_days']),
+        everyElement(1),
+      );
     },
   );
 
