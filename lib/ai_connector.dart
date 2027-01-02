@@ -91,6 +91,8 @@ class AiConnector {
   /// The latest connector problem, for the Settings card to show.
   final ValueNotifier<String?> error = ValueNotifier<String?>(null);
 
+  bool _backgroundInFlight = false;
+
   /// The saved settings, or null while the connector is off.
   Future<AiConnectorSettings?> settings() async {
     final url = await _storage.read(key: _urlKey);
@@ -111,48 +113,43 @@ class AiConnector {
   }
 
   /// Publishes with [settings] and, once that worked, keeps them.
-  Future<AiConnectorPublication> turnOn(AiConnectorSettings settings) async {
-    try {
-      final publication = await _publish(settings);
-      await _storage.write(key: _urlKey, value: settings.baseUrl.toString());
-      await _storage.write(key: _tokenKey, value: settings.token);
-      error.value = null;
-      return publication;
-    } on AiConnectorException catch (failure) {
-      error.value = failure.message;
-      rethrow;
-    } catch (_) {
-      error.value = _genericError;
-      rethrow;
-    }
-  }
+  Future<AiConnectorPublication> turnOn(AiConnectorSettings settings) =>
+      _tracked(() async {
+        final publication = await _publish(settings);
+        await _storage.write(key: _urlKey, value: settings.baseUrl.toString());
+        await _storage.write(key: _tokenKey, value: settings.token);
+        return publication;
+      });
 
   /// Replaces the published snapshot with the chores as they are now.
-  Future<AiConnectorPublication> publish() async {
-    try {
-      final publication = await _publish(await _required());
-      error.value = null;
-      return publication;
-    } on AiConnectorException catch (failure) {
-      error.value = failure.message;
-      rethrow;
-    } catch (_) {
-      error.value = _genericError;
-      rethrow;
-    }
-  }
+  Future<AiConnectorPublication> publish() =>
+      _tracked(() async => _publish(await _required()));
 
   /// Sends at most one request, and only when the connector is on and the
   /// chores differ from the last snapshot published.
   Future<void> publishIfChanged() async {
+    if (_backgroundInFlight) return;
+    _backgroundInFlight = true;
     try {
-      final saved = await settings();
-      if (saved == null) return;
-      final chores = await _publishedChores();
-      final digest = _digest(chores);
-      if (await _storage.read(key: _publishedDigestKey) == digest) return;
-      await _sendSnapshot(saved, chores, digest);
+      await _tracked(() async {
+        final saved = await settings();
+        if (saved == null) return;
+        final chores = await _publishedChores();
+        final digest = _digest(chores);
+        if (await _storage.read(key: _publishedDigestKey) == digest) return;
+        await _sendSnapshot(saved, chores, digest);
+      });
+    } finally {
+      _backgroundInFlight = false;
+    }
+  }
+
+  /// Clears [error] on success, or reports what failed and rethrows.
+  Future<T> _tracked<T>(Future<T> Function() action) async {
+    try {
+      final result = await action();
       error.value = null;
+      return result;
     } on AiConnectorException catch (failure) {
       error.value = failure.message;
       rethrow;
@@ -229,28 +226,19 @@ class AiConnector {
   /// Erases the published copy, disconnects every AI app and forgets the
   /// settings. Throws, and stays on, when the connector can't be reached,
   /// unless [evenIfUnreachable].
-  Future<void> turnOff({bool evenIfUnreachable = false}) async {
+  Future<void> turnOff({bool evenIfUnreachable = false}) => _tracked(() async {
     try {
-      try {
-        final saved = await settings();
-        if (saved != null) await _send(saved, 'DELETE', '/sync');
-      } on AiConnectorException catch (failure) {
-        if (!failure.isGone && !evenIfUnreachable) rethrow;
-      }
-      await _storage.delete(key: _urlKey);
-      await _storage.delete(key: _tokenKey);
-      await _storage.delete(key: _publishedAtKey);
-      await _storage.delete(key: _publishedCountKey);
-      await _storage.delete(key: _publishedDigestKey);
-      error.value = null;
+      final saved = await settings();
+      if (saved != null) await _send(saved, 'DELETE', '/sync');
     } on AiConnectorException catch (failure) {
-      error.value = failure.message;
-      rethrow;
-    } catch (_) {
-      error.value = _genericError;
-      rethrow;
+      if (!failure.isGone && !evenIfUnreachable) rethrow;
     }
-  }
+    await _storage.delete(key: _urlKey);
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _publishedAtKey);
+    await _storage.delete(key: _publishedCountKey);
+    await _storage.delete(key: _publishedDigestKey);
+  });
 
   static const _genericError =
       'Something went wrong on this device. Try again.';
