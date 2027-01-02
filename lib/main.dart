@@ -126,12 +126,18 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      DriveService().syncFiles().catchError((_) {
-        if (kDebugMode) debugPrint('Background sync failed');
-      });
-      _connector.publishIfChanged().catchError((_) {
-        if (kDebugMode) debugPrint('Background connector publish failed');
-      });
+      DriveService()
+          .syncFiles()
+          .then((_) {
+            _connector.publishIfChanged().catchError((_) {
+              if (kDebugMode) {
+                debugPrint('Background connector publish failed');
+              }
+            });
+          })
+          .catchError((_) {
+            if (kDebugMode) debugPrint('Background sync failed');
+          });
     }
   }
 
