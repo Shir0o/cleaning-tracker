@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.16...v1.5.0) (2027-01-02)
+
+
+### Features
+
+* add a read-only connector for chores ([#124](https://github.com/Shir0o/cleaning-tracker/issues/124)) ([72facdb](https://github.com/Shir0o/cleaning-tracker/commit/72facdba6123e1863b4cca3edf8c0ac71caebca0))
+
 ## [1.4.16](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.15...v1.4.16) (2026-12-31)
 
 
