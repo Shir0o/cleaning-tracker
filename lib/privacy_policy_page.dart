@@ -81,13 +81,13 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSectionTitle('04. THIRD-PARTY SERVICES', colorScheme),
             _buildSectionText(
-              'The app uses Google Sign-In and the Google Drive API only when you enable Drive Sync; your use of those services is subject to Google\u2019s Privacy Policy. We do not share your data with any other third parties. The app\'s typefaces are bundled locally with the app, so the app makes no runtime font requests to third-party servers. Reminders are scheduled locally on your device and are not sent through a push notification server.',
+              'The app uses Google Sign-In and the Google Drive API only when you enable Drive Sync; your use of those services is subject to Google\u2019s Privacy Policy. We do not share your data with any other third parties, except when you turn on the optional AI connector in Settings: the app then sends chore names, rooms, intervals, due dates and completion dates (never notes) to the connector server you deploy and run yourself, and AI apps you connect can read them there. We do not operate that server and receive none of that data; your use of the AI app is subject to that app\u2019s privacy policy. The app\'s typefaces are bundled locally with the app, so the app makes no runtime font requests to third-party servers. Reminders are scheduled locally on your device and are not sent through a push notification server.',
               colorScheme,
             ),
             const SizedBox(height: 32),
             _buildSectionTitle('05. DATA RETENTION & DELETION', colorScheme),
             _buildSectionText(
-              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. On iOS, local app data is included in iCloud or device backups unless you disable iCloud backup or exclude the app in your device backup settings. Any Drive backup remains in your Google Drive until you delete the file there; disabling sync does not delete existing backups. We hold no server-side copy of your data.',
+              'Local tasks, history, and settings are retained on your device until you delete them, clear the app\'s storage, or uninstall the app. On Android, system auto-backup is disabled, so Android does not copy app data to your Google account. On iOS, local app data is included in iCloud or device backups unless you disable iCloud backup or exclude the app in your device backup settings. Any Drive backup remains in your Google Drive until you delete the file there; disabling sync does not delete existing backups. If you turn on the AI connector, the published copy stays on the server you run until you tap Turn off and erase in Settings, which erases it and disconnects every AI app; turning the connector off on this device removes the saved address and sync token, and deleting the connector Worker in your own Cloudflare account also removes it. We hold no server-side copy of your data.',
               colorScheme,
             ),
             const SizedBox(height: 32),
@@ -105,7 +105,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             const SizedBox(height: 48),
             Center(
               child: Text(
-                'VERSION 2.1.0 - EFFECTIVE DECEMBER 17, 2026',
+                'VERSION 2.2.0 - EFFECTIVE JANUARY 2, 2027',
                 style: _safeGoogleFont(
                   () => GoogleFonts.chivoMono(
                     fontSize: 12,

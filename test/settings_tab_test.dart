@@ -5,6 +5,7 @@ import 'package:cleaning_tracker/notification_service.dart';
 import 'package:cleaning_tracker/settings_tab.dart';
 import 'package:cleaning_tracker/log_history_page.dart';
 import 'package:cleaning_tracker/privacy_policy_page.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app() => const MaterialApp(home: Scaffold(body: SettingsTab()));
@@ -24,6 +25,7 @@ void main() {
   });
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     themeNotifier.value = ThemeMode.light;
   });
@@ -85,10 +87,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      final settingsScrollable = find.descendant(
-        of: find.byType(SettingsTab),
-        matching: find.byType(Scrollable),
-      );
+      final settingsScrollable = find
+          .descendant(
+            of: find.byType(SettingsTab),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.text('Dark'),
         300,
@@ -150,10 +154,12 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    final settingsScrollable = find.descendant(
-      of: find.byType(SettingsTab),
-      matching: find.byType(Scrollable),
-    );
+    final settingsScrollable = find
+        .descendant(
+          of: find.byType(SettingsTab),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text('Heads-up'),
       200,

@@ -34,7 +34,7 @@ void main() {
 
     // Verify footer / effective date
     expect(
-      find.text('VERSION 2.1.0 - EFFECTIVE DECEMBER 17, 2026'),
+      find.text('VERSION 2.2.0 - EFFECTIVE JANUARY 2, 2027'),
       findsOneWidget,
     );
   });
@@ -76,6 +76,12 @@ void main() {
     expect(find.textContaining('auto-backup is disabled'), findsOneWidget);
     expect(find.textContaining('On iOS'), findsOneWidget);
     expect(find.textContaining('iCloud or device backups'), findsOneWidget);
+
+    // Optional AI connector disclosure and erase path.
+    expect(find.textContaining('optional AI connector'), findsWidgets);
+    expect(find.textContaining('chore names, rooms'), findsOneWidget);
+    expect(find.textContaining('never notes'), findsOneWidget);
+    expect(find.textContaining('Turn off and erase'), findsOneWidget);
 
     // California rights and contact channel.
     expect(find.textContaining('California'), findsOneWidget);

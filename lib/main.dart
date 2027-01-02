@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'settings_tab.dart';
+import 'ai_connector.dart';
 import 'drive_service.dart';
 import 'notification_service.dart';
 import 'database_service.dart';
@@ -122,6 +123,9 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
     if (state == AppLifecycleState.paused) {
       DriveService().syncFiles().catchError((_) {
         if (kDebugMode) debugPrint('Background sync failed');
+      });
+      AiConnector.instance.publishIfChanged().catchError((_) {
+        if (kDebugMode) debugPrint('Background connector publish failed');
       });
     }
   }
