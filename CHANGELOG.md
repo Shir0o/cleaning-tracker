@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1](https://github.com/Shir0o/cleaning-tracker/compare/v1.5.0...v1.5.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* publish chores reliably when the app closes (closes [#126](https://github.com/Shir0o/cleaning-tracker/issues/126)) ([#127](https://github.com/Shir0o/cleaning-tracker/issues/127)) ([7e6923a](https://github.com/Shir0o/cleaning-tracker/commit/7e6923a653bb85ff49c4500f367779168c2080ee))
+
 ## [1.5.0](https://github.com/Shir0o/cleaning-tracker/compare/v1.4.16...v1.5.0) (2027-01-02)
 
 
