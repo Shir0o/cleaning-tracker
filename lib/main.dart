@@ -129,9 +129,6 @@ class _CleaningTrackerAppState extends State<CleaningTrackerApp>
       DriveService().syncFiles().catchError((_) {
         if (kDebugMode) debugPrint('Background sync failed');
       });
-      _connector.publishIfChanged().catchError((_) {
-        if (kDebugMode) debugPrint('Background connector publish failed');
-      });
     }
   }
 
