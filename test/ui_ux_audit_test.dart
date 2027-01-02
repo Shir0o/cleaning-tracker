@@ -537,10 +537,12 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
 
-      final settingsScrollable = find.descendant(
-        of: find.byType(SettingsTab),
-        matching: find.byType(Scrollable),
-      );
+      final settingsScrollable = find
+          .descendant(
+            of: find.byType(SettingsTab),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.text('Dark'),
         300,
@@ -563,10 +565,12 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
 
-      final settingsScrollable = find.descendant(
-        of: find.byType(SettingsTab),
-        matching: find.byType(Scrollable),
-      );
+      final settingsScrollable = find
+          .descendant(
+            of: find.byType(SettingsTab),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.text('Heads-up'),
         200,
@@ -617,10 +621,12 @@ void main() {
 
   /// Scrolls the settings tab to [label] and opens that About row.
   Future<void> openAboutRow(WidgetTester tester, String label) async {
-    final settingsScrollable = find.descendant(
-      of: find.byType(SettingsTab),
-      matching: find.byType(Scrollable),
-    );
+    final settingsScrollable = find
+        .descendant(
+          of: find.byType(SettingsTab),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text(label),
       300,
@@ -1033,16 +1039,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Appearance selector (below the fold on a 390x844 phone).
-      final settingsScrollable = find.descendant(
-        of: find.byType(SettingsTab),
-        matching: find.byType(Scrollable),
-      );
+      final settingsScrollable = find
+          .descendant(
+            of: find.byType(SettingsTab),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.text('Dark'),
         300,
         scrollable: settingsScrollable,
       );
-      await tester.drag(settingsScrollable, const Offset(0, -120));
+      await tester.ensureVisible(find.text('Dark'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       expect(themeNotifier.value, ThemeMode.dark);

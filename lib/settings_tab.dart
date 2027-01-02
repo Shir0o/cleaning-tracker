@@ -4,6 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ai_connector.dart';
 import 'drive_service.dart';
 import 'log_history_page.dart';
 import 'main.dart' show themeNotifier, roomThemes, DashboardScreen;
@@ -33,7 +34,10 @@ const List<String> notifyBeforeOptions = [
 /// Settings shown as the fourth dashboard tab. Every control here is saved
 /// to SharedPreferences and, for reminders, reschedules notifications.
 class SettingsTab extends StatefulWidget {
-  const SettingsTab({super.key});
+  const SettingsTab({super.key, this.connector});
+
+  /// Overridable for tests.
+  final AiConnector? connector;
 
   @override
   State<SettingsTab> createState() => _SettingsTabState();
@@ -47,22 +51,125 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
   Set<String> _mutedRooms = {};
   String _lastBackupTime = 'Never';
   GoogleSignInAccount? _currentUser;
+  late final AiConnector _connector = widget.connector ?? AiConnector.instance;
+  final TextEditingController _aiUrl = TextEditingController();
+  final TextEditingController _aiToken = TextEditingController();
+  bool _aiConnectorOn = false;
+  bool _aiBusy = false;
+  String _aiAddress = '';
+  AiConnectorPublication? _aiPublication;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadSettings();
+    _loadConnector();
     _checkNotificationPermission();
     DriveService().addListener(_onDriveServiceChange);
+    _connector.error.addListener(_onConnectorError);
     _currentUser = DriveService().currentUser;
   }
 
   @override
   void dispose() {
     DriveService().removeListener(_onDriveServiceChange);
+    _connector.error.removeListener(_onConnectorError);
+    _aiUrl.dispose();
+    _aiToken.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _onConnectorError() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadConnector() async {
+    try {
+      final saved = await _connector.settings();
+      final publication = await _connector.lastPublication();
+      if (!mounted) return;
+      setState(() {
+        _aiConnectorOn = saved != null;
+        _aiAddress = saved?.baseUrl.toString() ?? '';
+        _aiPublication = publication;
+      });
+    } on AiConnectorException catch (failure) {
+      _connector.error.value = failure.message;
+    } catch (_) {
+      // The card stays off when secure storage is unavailable.
+    }
+  }
+
+  Future<void> _turnOnAiConnector() async {
+    final AiConnectorSettings settings;
+    try {
+      settings = AiConnectorSettings.parse(_aiUrl.text, _aiToken.text);
+    } on AiConnectorException catch (failure) {
+      _connector.error.value = failure.message;
+      if (mounted) setState(() {});
+      return;
+    }
+    setState(() => _aiBusy = true);
+    try {
+      final publication = await _connector.turnOn(settings);
+      if (!mounted) return;
+      _aiUrl.clear();
+      _aiToken.clear();
+      setState(() {
+        _aiBusy = false;
+        _aiConnectorOn = true;
+        _aiAddress = settings.baseUrl.toString();
+        _aiPublication = publication;
+      });
+      _showSnack('AI connector is on.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _aiBusy = false);
+    }
+  }
+
+  Future<void> _publishAiConnectorNow() async {
+    setState(() => _aiBusy = true);
+    try {
+      final publication = await _connector.publish();
+      if (!mounted) return;
+      setState(() {
+        _aiBusy = false;
+        _aiPublication = publication;
+      });
+      _showSnack('Chores published.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _aiBusy = false);
+    }
+  }
+
+  Future<void> _turnOffAiConnector() async {
+    setState(() => _aiBusy = true);
+    try {
+      await _connector.turnOff();
+      if (!mounted) return;
+      setState(() {
+        _aiBusy = false;
+        _aiConnectorOn = false;
+        _aiAddress = '';
+        _aiPublication = null;
+      });
+      _showSnack('AI connector erased and turned off.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _aiBusy = false);
+    }
+  }
+
+  String _publishedAgo(DateTime at) {
+    final diff = DateTime.now().difference(at.toLocal());
+    if (diff.isNegative || diff.inMinutes < 1) return 'Just now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
+    if (diff.inDays < 1) return '${diff.inHours}h ago';
+    return '${diff.inDays}d ago';
   }
 
   @override
@@ -557,6 +664,9 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(height: 20),
+        _sectionHeader(palette, 'AI connector'),
+        _aiConnectorCard(palette),
+        const SizedBox(height: 20),
         _section(palette, 'About', [
           _row(
             palette,
@@ -775,7 +885,128 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     );
   }
 
-  Widget _primaryButton(String label, VoidCallback onPressed) {
+  Widget _aiConnectorCard(_Palette palette) {
+    final error = _connector.error.value;
+    final publication = _aiPublication;
+    return _card(
+      palette,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: _iconBadge(Icons.hub_outlined, _primary, palette.tint),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('AI connector', style: palette.title),
+                    Text(
+                      _aiConnectorOn
+                          ? 'On · let an AI app read your chores'
+                          : 'Off · let an AI app read your chores and due days',
+                      style: palette.subtitle,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Only chore names, rooms, intervals, due dates and completion '
+            'dates leave this phone. Notes are never sent.',
+            style: palette.subtitle,
+          ),
+          if (!_aiConnectorOn) ...[
+            const SizedBox(height: 14),
+            TextField(
+              controller: _aiUrl,
+              enabled: !_aiBusy,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Connector address',
+                hintText: 'https://example.com',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _aiToken,
+              enabled: !_aiBusy,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                labelText: 'Sync token',
+                helperText:
+                    'The CLEANING_SYNC_TOKEN you set in Cloudflare, not the '
+                    'access password.',
+                helperMaxLines: 2,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _primaryButton(
+              'Turn on and publish',
+              _aiBusy ? null : _turnOnAiConnector,
+            ),
+          ] else ...[
+            const SizedBox(height: 10),
+            Text('Address: $_aiAddress', style: palette.subtitle),
+            Text(
+              publication == null
+                  ? 'Last published: never'
+                  : 'Last published: ${_publishedAgo(publication.at)}',
+              style: palette.subtitle,
+            ),
+            const SizedBox(height: 12),
+            _primaryButton(
+              'Publish now',
+              _aiBusy ? null : _publishAiConnectorNow,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                foregroundColor: palette.text,
+                side: BorderSide(color: palette.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: _aiBusy ? null : _turnOffAiConnector,
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Turn off and erase',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+          if (error != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              error,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _primaryButton(String label, VoidCallback? onPressed) {
     return FilledButton(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),

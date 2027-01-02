@@ -32,6 +32,16 @@ void main() {
     );
   });
 
+  test('AndroidManifest declares INTERNET for the AI connector', () {
+    expect(
+      manifest,
+      contains('<uses-permission android:name="android.permission.INTERNET"/>'),
+      reason:
+          'Release builds need INTERNET for the optional AI connector; only '
+          'the debug and profile manifests declared it before.',
+    );
+  });
+
   test('AndroidManifest declares the boot receiver with re-arm actions', () {
     expect(
       manifest,
